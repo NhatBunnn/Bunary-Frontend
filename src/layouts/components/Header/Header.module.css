@@ -42,6 +42,25 @@
   top: 46px;
   border-radius: var(--radius-medium);
   box-shadow: var(--box-shadow-primary);
+  z-index: 100;
+  min-width: 240px;
+  max-width: calc(100vw - 24px);
+}
+
+.info {
+  min-width: 0;
+  flex: 1;
+}
+
+.name,
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobileOnly {
+  display: none;
 }
 
 .store {
@@ -131,5 +150,22 @@
 .streakAmount {
   letter-spacing: 0.3px;
   font-family: Roboto-Medium, sans-serif;
+}
+
+@media (max-width: 576px) {
+  .streakBadge,
+  .crystalBadge,
+  .storeIcon,
+  .notifyWrap {
+    display: none;
+  }
+
+  .logged-in {
+    gap: 0;
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
 }
 

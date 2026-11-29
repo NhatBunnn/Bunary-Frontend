@@ -28,6 +28,7 @@ function buildWordSetUrl(id, title = "") {
 
 export default function Search() {
   const [isFocused, setIsFocused] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -48,6 +49,7 @@ export default function Search() {
     const handleClickOutside = (e) => {
       if (containerRef.current && !containerRef.current.contains(e.target)) {
         setIsFocused(false);
+        setIsMobileOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -58,11 +60,16 @@ export default function Search() {
   const showDropdown = isFocused && trimmedKeyword.length > 0;
   const hasAnyResult = (wordsets?.length || 0) + (users?.length || 0) > 0;
 
+  const closeSearch = () => {
+    setIsFocused(false);
+    setIsMobileOpen(false);
+    inputRef.current?.blur();
+  };
+
   const goToSearchPage = () => {
     if (!trimmedKeyword) return;
     navigate(`/search?keyword=${encodeURIComponent(trimmedKeyword)}`);
-    setIsFocused(false);
-    inputRef.current?.blur();
+    closeSearch();
   };
 
   const handleKeyDown = (e) => {
@@ -70,14 +77,27 @@ export default function Search() {
       e.preventDefault();
       goToSearchPage();
     } else if (e.key === "Escape") {
-      setIsFocused(false);
-      inputRef.current?.blur();
+      closeSearch();
+    }
+  };
+
+  const handleOpenMobileSearch = () => {
+    if (!isMobileOpen) {
+      setIsMobileOpen(true);
+      setIsFocused(true);
+      setTimeout(() => inputRef.current?.focus(), 0);
     }
   };
 
   return (
-    <div className={c("search")} ref={containerRef}>
-      <div className={c("wrapper", { "wrapper--focused": isFocused })}>
+    <div
+      className={c("search", { "search--mobile-open": isMobileOpen })}
+      ref={containerRef}
+    >
+      <div
+        className={c("wrapper", { "wrapper--focused": isFocused })}
+        onClick={handleOpenMobileSearch}
+      >
         <div className={c("icon")}>
           <FontAwesomeIcon icon={faMagnifyingGlass} />
         </div>
@@ -96,7 +116,8 @@ export default function Search() {
           <button
             type="button"
             className={c("clearBtn")}
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               clearSearch();
               inputRef.current?.focus();
             }}
@@ -106,6 +127,16 @@ export default function Search() {
           </button>
         )}
       </div>
+      {isMobileOpen && (
+        <button
+          type="button"
+          className={c("mobileCloseBtn")}
+          onClick={closeSearch}
+          aria-label="Đóng tìm kiếm"
+        >
+          <FontAwesomeIcon icon={faXmark} />
+        </button>
+      )}
 
       <div className={c("result", { "result--visible": showDropdown })}>
         <div className={c("header")}>
@@ -141,7 +172,7 @@ export default function Search() {
                 <WordsetItem
                   key={item.id}
                   {...item}
-                  onSelect={() => setIsFocused(false)}
+                  onSelect={closeSearch}
                 />
               ))}
             </Section>
@@ -157,7 +188,7 @@ export default function Search() {
                 <UserItem
                   key={user.id}
                   {...user}
-                  onSelect={() => setIsFocused(false)}
+                  onSelect={closeSearch}
                 />
               ))}
             </Section>

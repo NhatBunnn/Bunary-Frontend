@@ -79,7 +79,7 @@ function Header({ onMenuClick, onRankingMenu }) {
         "d-flex",
         "align-items-center",
         "justify-content-between",
-        "px-1 px-sm-4"
+        "px-2 px-sm-4"
       )}
     >
       {/* Menu-sidebar */}
@@ -140,10 +140,12 @@ function Header({ onMenuClick, onRankingMenu }) {
               </span>
             </Link>
 
-            <Link to="/store" className={c("icon", "link-no-style")} title="Cửa hàng Crystal">
+            <Link to="/store" className={c("icon", "storeIcon", "link-no-style")} title="Cửa hàng Crystal">
               <FontAwesomeIcon icon={faStore} />
             </Link>
-            <Notify />
+            <div className={c("notifyWrap")}>
+              <Notify />
+            </div>
             <div className={c("avatar")} ref={dropDownRef}>
               <Image
                 src={user.avatar || Images.avatar}
@@ -189,6 +191,21 @@ function Header({ onMenuClick, onRankingMenu }) {
                     >
                       <span>Cửa hàng Crystal</span>
                       <span style={{ color: "#0077cc", fontWeight: 600 }}>💎 {(user.crystalBalance != null ? Number(user.crystalBalance) : 0).toLocaleString("vi-VN")}</span>
+                    </Link>
+                    <Link
+                      to="/stats"
+                      className={c("personal-page", "link-no-style", "mobileOnly", "justify-content-between", "align-items-center")}
+                      onClick={() => setOpenDropDown(false)}
+                    >
+                      <span>Chuỗi học</span>
+                      <span style={{ color: "#c2410c", fontWeight: 600 }}>🔥 {streak}</span>
+                    </Link>
+                    <Link
+                      to="/notifications"
+                      className={c("personal-page", "link-no-style", "mobileOnly")}
+                      onClick={() => setOpenDropDown(false)}
+                    >
+                      Thông báo
                     </Link>
                     <hr />
                     <div className={c("theme")}>Sáng</div>
