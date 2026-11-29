@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import Header from "../components/Header/Header";
 import MenuSidebar from "../components/MenuSidebar/MenuSidebar";
 import styles from "./DefaultLayout.module.css";
@@ -7,8 +8,17 @@ import classNames from "classnames/bind";
 const c = classNames.bind(styles);
 
 function DefaultLayout({ children }) {
+  const { pathname } = useLocation();
+  const isBunSnap = pathname === "/bunsnap";
+
   const [collapsed, setCollapsed] = useState(false);
   const [displayMenu, setDisplayMenu] = useState(false);
+
+  useEffect(() => {
+    const handleOpenMenu = () => setDisplayMenu(true);
+    window.addEventListener("bunsnap:open-menu", handleOpenMenu);
+    return () => window.removeEventListener("bunsnap:open-menu", handleOpenMenu);
+  }, []);
 
   useLayoutEffect(() => {
     const handleResize = () => {
@@ -26,8 +36,10 @@ function DefaultLayout({ children }) {
   }, []);
 
   return (
-    <div className={c("defaultLayout", "g-dreamy-gradient")}>
-      <Header onMenuClick={() => setDisplayMenu(true)} />
+    <div className={c("defaultLayout", "g-dreamy-gradient", { bunSnapMobile: isBunSnap })}>
+      <div className={c("headerWrap")}>
+        <Header onMenuClick={() => setDisplayMenu(true)} />
+      </div>
       <div className={c("px-0", "content", "d-flex")}>
         <div
           className={c("menuOverlay", { show: displayMenu })}
@@ -40,8 +52,11 @@ function DefaultLayout({ children }) {
             className={c("menuSidebar", { show: displayMenu })}
           />
         </div>
-        <MenuSidebar collapsed={collapsed} className="d-none d-sm-flex" />
-        <div className={c("row", "overflow-auto", "flex-grow-1", "mx-2")}>
+        <MenuSidebar
+          collapsed={collapsed}
+          className={isBunSnap ? "d-none d-md-flex" : "d-none d-sm-flex"}
+        />
+        <div className={c("row", "overflow-auto", "flex-grow-1", "mx-1", "mx-sm-2", "mainContent")}>
           {children}
         </div>
         <div style={{ flex: " 0 0 217px" }} className="d-none d-xl-block" />

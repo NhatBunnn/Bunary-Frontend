@@ -1,11 +1,11 @@
+import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import styles from "./SettingItem.module.css";
+import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import classNames from "classnames/bind";
-import { faPencil } from "@fortawesome/free-solid-svg-icons";
+import styles from "./SettingItem.module.css";
 import { Image, Images } from "../../../../assets/images";
 import SettingDialog from "../SettingDialog";
 import DialogOverlay from "../../../../components/wrapper/DialogOverlay";
-import { useEffect, useRef, useState } from "react";
 import { useUser } from "@context/UserProvider/UserProvider";
 
 const c = classNames.bind(styles);
@@ -14,72 +14,86 @@ function SettingItem({
   isAvatar = false,
   label = "",
   value = "",
+  rawValue = "",
   field = "",
-  type = "common",
+  badge = "",
+  editable = true,
+  danger = false,
+  actionLabel = "",
+  onAction,
+  flashcardSettings,
+  onFlashcardSaved,
 }) {
   const [openDialog, setOpenDialog] = useState(false);
-
   const { user } = useUser();
+  const dialogRef = useRef(null);
 
-  const openDialogRef = useRef();
-
-  // Handle click outside
   useEffect(() => {
+    if (!openDialog) return;
     const handleClickOutside = (e) => {
-      if (!openDialog) return;
-
-      if (openDialogRef.current && !openDialogRef.current.contains(e.target)) {
+      if (dialogRef.current && !dialogRef.current.contains(e.target)) {
         setOpenDialog(false);
       }
     };
-
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [openDialog]);
 
-  const handleToggleDialog = (e) => {
+  const handleClick = (e) => {
     e.stopPropagation();
-    openDialog ? setOpenDialog(false) : setOpenDialog(true);
+    if (onAction) {
+      onAction();
+      return;
+    }
+    if (!editable || !field) return;
+    setOpenDialog(true);
   };
+
+  const isInteractive = Boolean(onAction || (editable && field));
 
   return (
     <>
       <div
-        onClick={handleToggleDialog}
-        className={c(
-          "settingItem",
-          "align-items-center",
-          "justify-content-center",
-          "d-flex",
-          "py-2",
-          "px-3",
-          "divider-bottom"
-        )}
+        onClick={isInteractive ? handleClick : undefined}
+        className={c("settingItem", {
+          interactive: isInteractive,
+          danger,
+        })}
       >
-        <div className={c("content")}>
-          <div className={c("label")}>{label}</div>
-          {isAvatar ? (
+        <div className={c("left")}>
+          {isAvatar && (
             <Image
-              src={user.avatar || Images.avatar}
-              size="40px"
-              isCircled="true"
+              src={user?.avatar || Images.avatar}
+              size="44px"
+              isCircled={true}
             />
-          ) : (
-            <div className={c("value")}>{value}</div>
           )}
+          <div className={c("meta")}>
+            <div className={c("labelRow")}>
+              <span className={c("label", { dangerLabel: danger })}>{label}</span>
+              {badge && <span className={c("badge")}>{badge}</span>}
+            </div>
+            {value && <div className={c("value")}>{value}</div>}
+          </div>
         </div>
-        <div className={c("ms-auto")}>
-          <FontAwesomeIcon icon={faPencil} />
-        </div>
+
+        {isInteractive && (
+          <div className={c("right")}>
+            {actionLabel && <span className={c("actionText")}>{actionLabel}</span>}
+            <FontAwesomeIcon icon={faChevronRight} className={c("chevron")} />
+          </div>
+        )}
       </div>
-      {!!openDialog && (
+
+      {openDialog && (
         <DialogOverlay>
           <SettingDialog
-            onClick={handleToggleDialog}
-            ref={openDialogRef}
-            fieldProp={field}
-            valueProp={value}
-            type={type}
+            ref={dialogRef}
+            onClose={() => setOpenDialog(false)}
+            field={field}
+            initialValue={rawValue}
+            flashcardSettings={flashcardSettings}
+            onFlashcardSaved={onFlashcardSaved}
           />
         </DialogOverlay>
       )}

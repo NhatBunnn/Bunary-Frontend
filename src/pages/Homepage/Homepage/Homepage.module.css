@@ -1,1 +1,11 @@
+.Homepage {
+  width: 100%;
+  min-width: 0;
+  padding-bottom: 32px;
+}
 
+@media (max-width: 576px) {
+  .Homepage {
+    padding-bottom: 24px;
+  }
+}

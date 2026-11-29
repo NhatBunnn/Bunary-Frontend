@@ -32,7 +32,14 @@ function WordSetSlider({ className, wordSets }) {
 
   const totalPages = Math.ceil(wordSets.length / itemsPerPage);
 
+  useEffect(() => {
+    if (totalPages > 0 && currentPage >= totalPages) {
+      setCurrentPage(0);
+    }
+  }, [totalPages, currentPage]);
+
   const nextPage = () => {
+    if (totalPages <= 1) return;
     setAnim("fade-left");
     setTimeout(() => {
       setCurrentPage((p) => (p + 1) % totalPages);
@@ -41,6 +48,7 @@ function WordSetSlider({ className, wordSets }) {
   };
 
   const prevPage = () => {
+    if (totalPages <= 1) return;
     setAnim("fade-right");
     setTimeout(() => {
       setCurrentPage((p) => (p - 1 + totalPages) % totalPages);
@@ -54,19 +62,23 @@ function WordSetSlider({ className, wordSets }) {
   return (
     <div className={c("wordSetSlider", className)}>
       {/* Buttons */}
-      <Button
-        className={c("btn-leftArrow")}
-        onClick={prevPage}
-        variant="outline"
-        icon={<FontAwesomeIcon icon={faAngleLeft} size="lg" />}
-      />
+      {totalPages > 1 && (
+        <>
+          <Button
+            className={c("btn-leftArrow")}
+            onClick={prevPage}
+            variant="outline"
+            icon={<FontAwesomeIcon icon={faAngleLeft} size="lg" />}
+          />
 
-      <Button
-        className={c("btn-rightArrow")}
-        onClick={nextPage}
-        variant="outline"
-        icon={<FontAwesomeIcon icon={faAngleRight} size="lg" />}
-      />
+          <Button
+            className={c("btn-rightArrow")}
+            onClick={nextPage}
+            variant="outline"
+            icon={<FontAwesomeIcon icon={faAngleRight} size="lg" />}
+          />
+        </>
+      )}
 
       {/* Slider Items */}
       <div className={c("fadeWrapper", anim)}>

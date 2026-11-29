@@ -46,6 +46,9 @@ export default defineConfig({
   server: {
     port: 3000,
     host: true,
+    allowedHosts: [
+    "knights-heater-experienced-showed.trycloudflare.com"
+  ]
   },
   define: {
     global: "window",

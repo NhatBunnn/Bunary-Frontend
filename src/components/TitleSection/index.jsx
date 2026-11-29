@@ -37,16 +37,16 @@ function TitleSection({
       )}
       style={style}
     >
-      <div className={c("d-flex", "align-items-center", "gap-3")}>
+      <div className={c("d-flex", "align-items-center", "gap-2", "gap-sm-3", "titleGroup")}>
         {icon && <div className={c("iconWrapper")}>{renderIcon()}</div>}
 
-        <div>
+        <div className={c("titleText")}>
           <div className={c("title", "font-medium")}>{title}</div>
           {subtitle && <div className={c("subtitle")}>{subtitle}</div>}
         </div>
       </div>
 
-      <div className={c("button")}>{children}</div>
+      {children && <div className={c("button")}>{children}</div>}
     </div>
   );
 }

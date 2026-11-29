@@ -1,5 +1,19 @@
 .titleSection {
   margin-bottom: 16px;
+  gap: 8px;
+}
+
+.titleGroup {
+  min-width: 0;
+}
+
+.titleText {
+  min-width: 0;
+}
+
+.button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .title {
@@ -9,6 +23,30 @@
 .subtitle {
   font-size: 14px;
   color: #666666;
+}
+
+@media (max-width: 576px) {
+  .titleSection {
+    margin-bottom: 12px;
+  }
+
+  .iconWrapper {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+  }
+
+  .iconComponent {
+    font-size: 18px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+  }
 }
 
 .iconWrapper {

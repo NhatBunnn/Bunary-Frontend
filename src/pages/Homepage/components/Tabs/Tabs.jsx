@@ -15,20 +15,21 @@ function Tabs() {
   const activeTab = tabs.find((t) => t.path === location.pathname)?.id;
 
   return (
-    <div className="d-flex justify-content-end mt-3">
+    <div className="d-flex justify-content-center justify-content-sm-end mt-3">
       <div
-        className="p-2 rounded-pill d-flex gap-2 shadow-sm"
+        className="p-2 rounded-pill d-flex gap-1 gap-sm-2 shadow-sm"
         style={{
           backgroundColor: "#fff",
-          paddingRight: "10px",
-          height: "51px",
+          maxWidth: "100%",
+          overflowX: "auto",
+          scrollbarWidth: "none",
         }}
       >
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => navigate(t.path)}
-            className="btn btn-sm px-3"
+            className="btn btn-sm px-2 px-sm-3 text-nowrap"
             style={{
               borderRadius: "999px",
               background:
@@ -36,6 +37,7 @@ function Tabs() {
               color: activeTab === t.id ? "#fff" : "#555",
               border: "none",
               transition: "all 0.2s ease",
+              flexShrink: 0,
             }}
           >
             {t.label}

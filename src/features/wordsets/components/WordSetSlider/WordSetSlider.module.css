@@ -11,6 +11,7 @@
 
 .item {
   flex: 1;
+  min-width: 0;
 }
 
 /* ===========================
@@ -87,10 +88,18 @@
 @media (max-width: 768px) {
   .fadeWrapper {
     flex-direction: column;
+    gap: 10px;
   }
   .item {
     flex: 0 0 100%;
   }
+  .btn-leftArrow,
+  .btn-rightArrow {
+    width: 34px;
+    height: 34px;
+  }
+  .btn-leftArrow { left: 4px; }
+  .btn-rightArrow { right: 4px; }
 }
 
 /* ===========================

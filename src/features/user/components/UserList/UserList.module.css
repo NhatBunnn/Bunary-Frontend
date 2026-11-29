@@ -56,3 +56,9 @@
 .sliderButton.next {
   right: 10px;
 }
+
+@media (max-width: 768px) {
+  .sliderButton {
+    display: none;
+  }
+}
