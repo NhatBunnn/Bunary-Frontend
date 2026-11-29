@@ -2,16 +2,16 @@ import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faChartBar,
-  faFileInvoice,
-  faCalendarCheck,
-  faUtensils,
-  faBook,
-  faBox,
   faUsers,
-  faUserFriends,
-  faCogs,
+  faBookOpen,
   faStore,
-  faBars,
+  faCreditCard,
+  faTrophy,
+  faRobot,
+  faShieldAlt,
+  faChevronLeft,
+  faChevronRight,
+  faArrowLeft,
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import { Link, useLocation } from "react-router-dom";
@@ -20,100 +20,107 @@ import { bindClass } from "@utils/classnames";
 
 const c = bindClass(styles);
 
-const menuItems = [
-  { label: "Thống kê", icon: faChartBar, path: "/admin" },
-  { label: "Người dùng", icon: faFileInvoice, path: "/admin/user" },
+const menuGroups = [
   {
-    label: "Bộ từ vựng",
-    icon: faCalendarCheck,
-    path: "/admin/wordset",
+    section: "Tổng quan & Dữ liệu",
+    items: [
+      { label: "Tổng quan", icon: faChartBar, path: "/admin" },
+      { label: "Người dùng", icon: faUsers, path: "/admin/user" },
+      { label: "Bộ từ vựng", icon: faBookOpen, path: "/admin/wordset" },
+    ],
+  },
+  {
+    section: "Kinh doanh & Gamification",
+    items: [
+      { label: "Cửa hàng & Vật phẩm", icon: faStore, path: "/admin/shop" },
+      { label: "Thanh toán & Crystal", icon: faCreditCard, path: "/admin/payments" },
+      { label: "Nhiệm vụ & Huy hiệu", icon: faTrophy, path: "/admin/gamification" },
+    ],
+  },
+  {
+    section: "Hệ thống & Kiểm duyệt",
+    items: [
+      { label: "AI & BunSnap", icon: faRobot, path: "/admin/ai" },
+      { label: "Kiểm duyệt báo cáo", icon: faShieldAlt, path: "/admin/moderation" },
+    ],
   },
 ];
 
-function AdminSidebar() {
+function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
 
   return (
-    <div
-      className={`d-flex flex-column bg-dark text-white position-sticky top-0 h-100 transition-width ${
-        collapsed ? "collapsed" : ""
-      }`}
-      style={{
-        width: collapsed ? "70px" : "250px",
-        minWidth: collapsed ? "70px" : "250px",
-        maxWidth: collapsed ? "70px" : "250px",
-        overflow: "hidden",
-      }}
-    >
-      {/* Header */}
-      <div className="p-3 border-bottom border-secondary d-flex align-items-center justify-content-between">
-        <h5
-          className={`mb-0 text-white fw-bold transition-opacity ${
-            collapsed ? "opacity-0" : "opacity-100"
-          }`}
-          style={{
-            whiteSpace: "nowrap",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-          }}
-        >
-          Admin Panel
-        </h5>
-        <button
-          className="btn btn-link text-white p-0"
-          onClick={() => setCollapsed(!collapsed)}
-          aria-label="Toggle sidebar"
-        >
-          <FontAwesomeIcon icon={collapsed ? faBars : faTimes} size="lg" />
-        </button>
-      </div>
+    <>
+      {mobileOpen && <div className={c("backdrop")} onClick={onCloseMobile} />}
 
-      {/* Menu */}
-      <nav className="flex-grow-1 overflow-y-auto py-3">
-        <ul className="nav flex-column px-2">
-          {menuItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <li key={item.path} className="nav-item mb-1">
-                <Link
-                  to={item.path}
-                  className={`nav-link d-flex align-items-center text-white rounded px-3 py-2 transition-colors ${
-                    isActive ? "bg-primary" : "hover-bg-secondary"
-                  }`}
-                  style={{ textDecoration: "none" }}
-                  title={collapsed ? item.label : ""}
-                >
-                  <FontAwesomeIcon icon={item.icon} fixedWidth />
-                  <span
-                    className={`ms-3 transition-opacity ${
-                      collapsed ? "opacity-0 w-0" : "opacity-100"
-                    }`}
-                    style={{
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      display: "inline-block",
-                    }}
-                  >
-                    {item.label}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* Footer */}
-      <div
-        className={`p-3 border-top border-secondary text-center small transition-opacity ${
-          collapsed ? "opacity-0" : "opacity-100"
-        }`}
-        style={{ whiteSpace: "nowrap", overflow: "hidden" }}
+      <aside
+        className={c("sidebar", {
+          collapsed,
+          mobileOpen,
+        })}
       >
-        © 2025 Restaurant Admin
-      </div>
-    </div>
+        <div className={c("header")}>
+          <Link to="/admin" className={c("brand")}>
+            <span className={c("brandMark")}>B</span>
+            <span className={c("brandText")}>Bunary Admin</span>
+          </Link>
+
+          <button
+            type="button"
+            className={`${c("toggleBtn")} d-none d-lg-inline-flex`}
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-label="Thu gọn thanh bên"
+          >
+            <FontAwesomeIcon icon={collapsed ? faChevronRight : faChevronLeft} />
+          </button>
+
+          <button
+            type="button"
+            className={`${c("toggleBtn")} d-lg-none`}
+            onClick={onCloseMobile}
+            aria-label="Đóng menu"
+          >
+            <FontAwesomeIcon icon={faTimes} />
+          </button>
+        </div>
+
+        <nav className={c("nav")}>
+          {menuGroups.map((group) => (
+            <div key={group.section} className="mb-2">
+              <div className={c("sectionLabel")}>{group.section}</div>
+              {group.items.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={onCloseMobile}
+                    className={c("navLink", { active: isActive })}
+                    title={collapsed ? item.label : ""}
+                  >
+                    <FontAwesomeIcon icon={item.icon} className={c("icon")} />
+                    <span className={c("label")}>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className={c("footer")}>
+          <Link
+            to="/"
+            className={c("navLink")}
+            title={collapsed ? "Về trang chủ" : ""}
+          >
+            <FontAwesomeIcon icon={faArrowLeft} className={c("icon")} />
+            <span className={c("label")}>Về trang chủ</span>
+          </Link>
+          {!collapsed && <div className={c("copyright")}>© 2026 Bunary Platform</div>}
+        </div>
+      </aside>
+    </>
   );
 }
 

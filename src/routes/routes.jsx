@@ -21,6 +21,11 @@ import NotFound from "@pages/FallBack/NotFound/NotFound";
 import Forbidden from "@pages/FallBack/Forbidden/Forbidden";
 import UserDashboard from "@pages/AdminDashboard/UserDashboard/UserDashboard";
 import WordSetDashboard from "@pages/AdminDashboard/WordSetDashboard/WordSetDashboard";
+import ShopDashboard from "@pages/AdminDashboard/ShopDashboard/ShopDashboard";
+import PaymentDashboard from "@pages/AdminDashboard/PaymentDashboard/PaymentDashboard";
+import GamificationDashboard from "@pages/AdminDashboard/GamificationDashboard/GamificationDashboard";
+import AiMonitorDashboard from "@pages/AdminDashboard/AiMonitorDashboard/AiMonitorDashboard";
+import ModerationDashboard from "@pages/AdminDashboard/ModerationDashboard/ModerationDashboard";
 import Homepage from "@pages/Homepage/Homepage/Homepage";
 import MyWordSets from "@pages/Homepage/MyWordSets/MyWordSets";
 import WordSetList from "@pages/Homepage/WordSetList/WordSetList";
@@ -119,6 +124,36 @@ const adminRoutes = [
   {
     path: "/admin/wordset",
     Page: WordSetDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/shop",
+    Page: ShopDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/payments",
+    Page: PaymentDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/gamification",
+    Page: GamificationDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/ai",
+    Page: AiMonitorDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/moderation",
+    Page: ModerationDashboard,
     Layout: AdminLayout,
     roles: ["ADMIN"],
   },
