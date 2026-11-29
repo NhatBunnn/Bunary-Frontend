@@ -7,8 +7,7 @@ function useSearch() {
   const { loading, setLoading, te, showNotification } = useAppBase();
 
   const [keyword, setKeyword] = useState("");
-
-  const deBounced = useDebounce(keyword, 500);
+  const debouncedKeyword = useDebounce(keyword, 350);
 
   const [totalResult, setTotalResult] = useState({
     totalWordSet: 0,
@@ -16,44 +15,73 @@ function useSearch() {
   });
   const [wordsets, setWordSets] = useState([]);
   const [users, setUsers] = useState([]);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const { fetcher } = useFetcher();
 
   useEffect(() => {
-    if (!deBounced.trim()) {
+    const trimmed = debouncedKeyword.trim();
+    if (!trimmed) {
       setWordSets([]);
       setUsers([]);
       setTotalResult({ totalWordSet: 0, totalUser: 0 });
+      setHasSearched(false);
       return;
     }
 
-    const fetch = async () => {
+    let cancelled = false;
+    const fetchResults = async () => {
       try {
         setLoading(true);
         const response = await fetcher({
           url: `/api/v1/search`,
           method: "GET",
-          params: {
-            keyword: deBounced,
-          },
+          params: { keyword: trimmed },
         });
-
-        setWordSets(response.data.wordSets);
-        setUsers(response.data.users);
+        if (cancelled) return;
+        setWordSets(response?.data?.wordSets || []);
+        setUsers(response?.data?.users || []);
         setTotalResult({
-          totalWordSet: response.data.totalWordSets,
-          totalUser: response.data.totalUsers,
+          totalWordSet: response?.data?.totalWordSets || 0,
+          totalUser: response?.data?.totalUsers || 0,
         });
+        setHasSearched(true);
       } catch (e) {
-        showNotification(te(e.errorCode) || e.message, "error");
+        if (!cancelled) {
+          showNotification(te(e.errorCode) || e.message, "error");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
-    fetch();
-  }, [deBounced]);
 
-  return { keyword, setKeyword, wordsets, users, totalResult };
+    fetchResults();
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedKeyword]);
+
+  const clearSearch = () => {
+    setKeyword("");
+    setWordSets([]);
+    setUsers([]);
+    setTotalResult({ totalWordSet: 0, totalUser: 0 });
+    setHasSearched(false);
+  };
+
+  return {
+    keyword,
+    setKeyword,
+    debouncedKeyword,
+    wordsets,
+    users,
+    totalResult,
+    loading,
+    hasSearched,
+    clearSearch,
+  };
 }
 
 export default useSearch;

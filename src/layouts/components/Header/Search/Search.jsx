@@ -1,35 +1,52 @@
 import { useState, useRef, useEffect } from "react";
-import styles from "./Search.module.css";
-import { bindClass } from "@utils/classnames";
+import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
-  faSearch,
   faBookOpen,
   faUser,
+  faXmark,
+  faArrowRight,
+  faSpinner,
 } from "@fortawesome/free-solid-svg-icons";
+import styles from "./Search.module.css";
+import { bindClass } from "@utils/classnames";
 import useSearch from "./useSearch";
-import { Image } from "@assets/images";
-import { useNavigate } from "react-router-dom";
+import { Image, Images } from "@assets/images";
+import UserAvatar from "@components/UserAvatar/UserAvatar";
 
 const c = bindClass(styles);
 
+function buildWordSetUrl(id, title = "") {
+  const slug = title
+    .split(" ")
+    .filter(Boolean)
+    .map((d) => d.toLowerCase())
+    .join("-");
+  return slug ? `/wordset/${id}/${slug}` : `/wordset/${id}`;
+}
+
 export default function Search() {
   const [isFocused, setIsFocused] = useState(false);
+  const containerRef = useRef(null);
   const inputRef = useRef(null);
-  const resultRef = useRef(null);
 
-  const { keyword, setKeyword, wordsets, users, totalResult } = useSearch();
+  const {
+    keyword,
+    setKeyword,
+    wordsets,
+    users,
+    totalResult,
+    loading,
+    hasSearched,
+    clearSearch,
+  } = useSearch();
 
   const navigate = useNavigate();
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (
-        resultRef.current &&
-        !resultRef.current.contains(e.target) &&
-        !inputRef.current.contains(e.target)
-      ) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
         setIsFocused(false);
       }
     };
@@ -37,18 +54,30 @@ export default function Search() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const onSearch = (e) => {
-    if (e.key == "Enter") {
-      navigate(`/search?keyword=${encodeURIComponent(keyword)}`);
+  const trimmedKeyword = keyword.trim();
+  const showDropdown = isFocused && trimmedKeyword.length > 0;
+  const hasAnyResult = (wordsets?.length || 0) + (users?.length || 0) > 0;
+
+  const goToSearchPage = () => {
+    if (!trimmedKeyword) return;
+    navigate(`/search?keyword=${encodeURIComponent(trimmedKeyword)}`);
+    setIsFocused(false);
+    inputRef.current?.blur();
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      goToSearchPage();
+    } else if (e.key === "Escape") {
       setIsFocused(false);
+      inputRef.current?.blur();
     }
   };
 
-  const hasAnyResult = (wordsets?.length || 0) + (users?.length || 0) > 0;
-
   return (
-    <div className={c("search")}>
-      <div className={c("wrapper")}>
+    <div className={c("search")} ref={containerRef}>
+      <div className={c("wrapper", { "wrapper--focused": isFocused })}>
         <div className={c("icon")}>
           <FontAwesomeIcon icon={faMagnifyingGlass} />
         </div>
@@ -56,26 +85,52 @@ export default function Search() {
           ref={inputRef}
           type="text"
           className={c("input")}
-          placeholder="Tìm kiếm bài học, từ vựng, người học..."
+          placeholder="Tìm kiếm bộ từ vựng, người học..."
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onFocus={() => setIsFocused(true)}
-          onKeyDown={onSearch}
+          onKeyDown={handleKeyDown}
+          aria-label="Tìm kiếm"
         />
+        {keyword && (
+          <button
+            type="button"
+            className={c("clearBtn")}
+            onClick={() => {
+              clearSearch();
+              inputRef.current?.focus();
+            }}
+            aria-label="Xóa từ khóa"
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+        )}
       </div>
 
-      <div
-        ref={resultRef}
-        className={c("result", { "result--visible": isFocused })}
-      >
+      <div className={c("result", { "result--visible": showDropdown })}>
         <div className={c("header")}>
-          <FontAwesomeIcon icon={faSearch} />
-          <span>
-            Kết quả cho <strong>"{keyword}"</strong>
+          <FontAwesomeIcon icon={faMagnifyingGlass} className={c("headerIcon")} />
+          <span className={c("headerText")}>
+            Kết quả cho <strong>“{trimmedKeyword}”</strong>
           </span>
+          {loading && (
+            <FontAwesomeIcon
+              icon={faSpinner}
+              spin
+              className={c("headerSpinner")}
+            />
+          )}
         </div>
 
         <div className={c("result-body")}>
+          {loading && !hasAnyResult && (
+            <div className={c("loadingState")}>
+              <div className={c("skeletonRow")} />
+              <div className={c("skeletonRow")} />
+              <div className={c("skeletonRow")} />
+            </div>
+          )}
+
           {wordsets?.length > 0 && (
             <Section
               title="Bộ từ vựng"
@@ -83,7 +138,11 @@ export default function Search() {
               count={totalResult?.totalWordSet}
             >
               {wordsets.map((item) => (
-                <WordsetItem key={item.id} {...item} />
+                <WordsetItem
+                  key={item.id}
+                  {...item}
+                  onSelect={() => setIsFocused(false)}
+                />
               ))}
             </Section>
           )}
@@ -95,30 +154,49 @@ export default function Search() {
               count={totalResult?.totalUser}
             >
               {users.map((user) => (
-                <UserItem key={user.id} {...user} />
+                <UserItem
+                  key={user.id}
+                  {...user}
+                  onSelect={() => setIsFocused(false)}
+                />
               ))}
             </Section>
           )}
 
-          {!hasAnyResult && keyword && (
+          {!loading && hasSearched && !hasAnyResult && (
             <div className={c("empty")}>
-              <FontAwesomeIcon icon={faSearch} />
-              <p>Không tìm thấy kết quả nào cho “{keyword}”</p>
+              <FontAwesomeIcon icon={faMagnifyingGlass} className={c("emptyIcon")} />
+              <p className={c("emptyTitle")}>
+                Không tìm thấy kết quả cho “{trimmedKeyword}”
+              </p>
+              <span className={c("emptyHint")}>
+                Thử tìm kiếm với từ khóa ngắn hoặc khác hơn
+              </span>
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          className={c("footerBtn")}
+          onClick={goToSearchPage}
+        >
+          <span>Xem tất cả kết quả cho “{trimmedKeyword}”</span>
+          <FontAwesomeIcon icon={faArrowRight} />
+        </button>
       </div>
     </div>
   );
 }
 
-// Section chung
 function Section({ title, icon, count, children }) {
   return (
     <div className={c("section")}>
       <div className={c("section-title")}>
-        <FontAwesomeIcon icon={icon} />
-        <span>{title}</span>
+        <span className={c("sectionLabel")}>
+          <FontAwesomeIcon icon={icon} className={c("sectionIcon")} />
+          <span>{title}</span>
+        </span>
         {count !== undefined && <span className={c("count")}>{count}</span>}
       </div>
       <div className={c("result-list")}>{children}</div>
@@ -126,44 +204,55 @@ function Section({ title, icon, count, children }) {
   );
 }
 
-// Bộ từ vựng
-function WordsetItem({ id, title, thumbnail }) {
+function WordsetItem({ id, title, thumbnail, stat, level, onSelect }) {
+  const url = buildWordSetUrl(id, title);
+  const wordCount = stat?.wordCount ?? 0;
+
   return (
-    <div className={c("item")}>
-      <div className={c("item-icon", "icon-wordset")}>
+    <Link to={url} className={c("item")} onClick={onSelect}>
+      <div className={c("item-icon")}>
         {thumbnail ? (
-          <Image src={thumbnail} />
+          <Image src={thumbnail} fallback={Images.flashCardNoImage} alt={title} />
         ) : (
           <FontAwesomeIcon icon={faBookOpen} />
         )}
       </div>
       <div className={c("item-content")}>
         <h4 className={c("item-title")}>{title}</h4>
+        <div className={c("item-meta")}>
+          <span>{wordCount} từ vựng</span>
+          {level && <span className={c("levelTag")}>{level}</span>}
+        </div>
       </div>
-      <a
-        href={`/wordset/${id}/${title
-          .split(" ")
-          .filter(Boolean)
-          .map((d) => d.toLowerCase())
-          .join("-")}`}
-        className={c("item-action")}
-      >
-        Học ngay
-      </a>
-    </div>
+      <span className={c("item-action")}>Học ngay</span>
+    </Link>
   );
 }
 
-// Người dùng
-function UserItem({ fullName, avatar }) {
-  return (
-    <div className={c("item")}>
-      <div className={c("item-avatar")}>
-        <Image src={avatar} />
-      </div>
+function UserItem({ fullName, username, avatar, onSelect }) {
+  const target = username ? `/u/${username}` : null;
+
+  const content = (
+    <>
+      <UserAvatar
+        src={avatar || Images.avatar}
+        alt={fullName}
+        size={38}
+      />
       <div className={c("item-content")}>
         <h4 className={c("item-title")}>{fullName}</h4>
+        {username && <div className={c("item-meta")}>@{username}</div>}
       </div>
-    </div>
+    </>
+  );
+
+  if (!target) {
+    return <div className={c("item")}>{content}</div>;
+  }
+
+  return (
+    <Link to={target} className={c("item")} onClick={onSelect}>
+      {content}
+    </Link>
   );
 }
