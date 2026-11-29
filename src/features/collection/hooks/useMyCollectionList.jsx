@@ -1,6 +1,6 @@
 import { useFetcher } from "@api/fetcher";
 import useAppBase from "@hooks/useAppBase";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 function useMyCollectionList() {
   const { loading, setLoading } = useAppBase();
@@ -8,31 +8,32 @@ function useMyCollectionList() {
 
   const [myCollectionList, setMyCollectionList] = useState([]);
 
+  const fetchCollections = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetcher({
+        url: "/api/v1/collections/me",
+        method: "GET",
+        params: {
+          page: 0,
+          size: 50,
+          sort: "id,asc",
+        },
+      });
+
+      setMyCollectionList(response.data || []);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetcher, setLoading]);
+
   useEffect(() => {
-    const fetch = async () => {
-      setLoading(true);
-      try {
-        const response = await fetcher({
-          url: "/api/v1/collections/me",
-          method: "GET",
-          params: {
-            page: 0,
-            size: 20,
-            sort: "id,asc",
-          },
-        });
+    fetchCollections();
+  }, [fetchCollections]);
 
-        setMyCollectionList(response.data);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetch();
-  }, []);
-
-  return { loading, myCollectionList };
+  return { loading, myCollectionList, setMyCollectionList, fetchCollections };
 }
 
 export default useMyCollectionList;

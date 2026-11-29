@@ -1,4 +1,4 @@
-import { Images } from "@assets/images";
+import { Image, Images } from "@assets/images";
 import styles from "./SmallWordSet.module.css";
 import classNames from "classnames/bind";
 import { useNavigate } from "react-router-dom";
@@ -27,7 +27,13 @@ function SmallWordSet({ wordSet }) {
       )}
     >
       <div className={c("thumbnail")}>
-        <img src={wordSet?.thumbnail || Images.Logo} alt="" />
+        <Image
+          src={wordSet?.thumbnail}
+          fallback={Images.Logo}
+          width="100%"
+          height="100%"
+          alt={wordSet?.title || ""}
+        />
       </div>
       <div className={c("content")}>
         <div className={c("title", "fw-semibold")}>
