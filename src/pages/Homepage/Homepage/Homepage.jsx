@@ -6,6 +6,7 @@ import { UserList } from "@features/user/components";
 import Button from "@components/Button/Button";
 import { MyRecentWordSetList } from "@features/wordsets/components";
 import Tabs from "../components/Tabs/Tabs";
+import DailyCheckInCard from "../components/DailyCheckInCard/DailyCheckInCard";
 import {
   faArrowRight,
   faClock,
@@ -19,7 +20,10 @@ const c = bindClass(styles);
 function Homepage() {
   return (
     <div className={c("Homepage")}>
-      <Tabs />
+      <div className={c("topBar")}>
+        <Tabs />
+        <DailyCheckInCard />
+      </div>
       <TitleSection
         icon={faClock}
         title="Đã học gần đây"

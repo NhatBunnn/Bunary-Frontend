@@ -47,7 +47,7 @@ export default defineConfig({
     port: 3000,
     host: true,
     allowedHosts: [
-    "knights-heater-experienced-showed.trycloudflare.com"
+    "station-advice-county-legacy.trycloudflare.com"
   ]
   },
   define: {
