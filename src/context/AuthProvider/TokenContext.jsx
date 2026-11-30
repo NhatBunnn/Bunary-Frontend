@@ -94,7 +94,21 @@ function TokenProvider({ children }) {
     return decoded?.scope || "";
   }
 
-  const value = useMemo(() => ({ getToken, setToken, getRoles }), []);
+  async function getPermissions() {
+    const token = await getToken();
+    if (!token) return [];
+
+    const decoded = decodeJWT(token);
+    if (Array.isArray(decoded?.permissions)) {
+      return decoded.permissions;
+    }
+    if (typeof decoded?.scope === "string" && decoded.scope.trim()) {
+      return decoded.scope.trim().split(/\s+/);
+    }
+    return [];
+  }
+
+  const value = useMemo(() => ({ getToken, setToken, getRoles, getPermissions }), []);
 
   if (loading) {
     return <Loading />;

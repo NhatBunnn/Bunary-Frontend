@@ -4,22 +4,27 @@ import { useUser } from "@context/UserProvider/UserProvider";
 import { Navigate } from "react-router-dom";
 import Loading from "@components/Loading/Loading";
 
-function RoleRoute({ children, allowedRoles = [] }) {
+function RoleRoute({ children, allowedRoles = [], allowedPermissions = [] }) {
   const { user, loading: userLoading } = useUser();
-  const { getRoles } = useToken();
+  const { getRoles, getPermissions } = useToken();
   const [roles, setRoles] = useState([]);
+  const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchRoles = async () => {
+    const fetchAuth = async () => {
       if (user) {
-        const userRoles = await getRoles();
+        const [userRoles, userPermissions] = await Promise.all([
+          getRoles(),
+          getPermissions(),
+        ]);
         setRoles(userRoles);
+        setPermissions(userPermissions);
       }
       setLoading(false);
     };
-    fetchRoles();
-  }, [user, getRoles]);
+    fetchAuth();
+  }, [user, getRoles, getPermissions]);
 
   if (userLoading || loading) {
     return <Loading />;
@@ -29,7 +34,12 @@ function RoleRoute({ children, allowedRoles = [] }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!roles.some((role) => allowedRoles.includes(role))) {
+  const hasRole = roles.some((role) => allowedRoles.includes(role));
+  const hasPermission =
+    allowedPermissions.length > 0 &&
+    permissions.some((perm) => allowedPermissions.includes(perm));
+
+  if (!hasRole && !hasPermission) {
     return <Navigate to="/403" replace />;
   }
 
