@@ -11,11 +11,11 @@ import GlobalProfiders from "./context/GlobalProviders";
 import Notification from "./components/Notification";
 import "./i18n";
 import CreateCollection from "@features/collection/components/CreateCollection/CreateCollection";
-import AddToCollection from "@pages/WordSetPage/dialogs/AddToCollection/AddToCollection";
+import AddToCollection from "@/features/wordsets/pages/WordSetPage/dialogs/AddToCollection/AddToCollection";
 
 import PrivateRoute from "@routes/PrivateRoute.jsx";
 import RoleRoute from "@routes/RoleRoute";
-import ChatWindowContainer from "@components/ChatWindowContainer/ChatWindowContainer";
+import ChatWindowContainer from "@/features/chat/components/ChatWindowContainer/ChatWindowContainer";
 import GuestRoute from "@routes/GuestRoute";
 
 function App() {

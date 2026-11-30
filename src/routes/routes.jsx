@@ -1,10 +1,10 @@
 import DefaultLayout from "../layouts/DefaultLayout/DefaultLayout";
-import CreateWordSet from "../pages/CreateWordSet";
-import Login from "../pages/Login/Login";
-import Register from "../pages/Register/Register";
-import VerifyEmail from "../pages/VerifyEmail/VerifyEmail";
-import ForgotPassword from "../pages/ForgotPassword/ForgotPassword";
-import Setting from "../pages/Setting";
+import CreateWordSet from "../features/wordsets/pages/CreateWordSet";
+import Login from "../features/auth/pages/Login/Login";
+import Register from "../features/auth/pages/Register/Register";
+import VerifyEmail from "../features/auth/pages/VerifyEmail/VerifyEmail";
+import ForgotPassword from "../features/auth/pages/ForgotPassword/ForgotPassword";
+import Setting from "../features/setting/pages";
 import {
   Collection,
   CollectionDetail,
@@ -14,33 +14,33 @@ import {
   stats,
   TestPage,
 } from "@pages/index";
-import WordSetPage from "@pages/WordSetPage/WordSetPage";
-import AdminHome from "@pages/AdminDashboard/AdminHome/AdminHome";
+import WordSetPage from "@/features/wordsets/pages/WordSetPage/WordSetPage";
+import AdminHome from "@/features/admin/pages/AdminHome/AdminHome";
 import AdminLayout from "@layouts/AdminLayout/AdminLayout";
 import NotFound from "@pages/FallBack/NotFound/NotFound";
 import Forbidden from "@pages/FallBack/Forbidden/Forbidden";
-import UserDashboard from "@pages/AdminDashboard/UserDashboard/UserDashboard";
-import WordSetDashboard from "@pages/AdminDashboard/WordSetDashboard/WordSetDashboard";
-import ShopDashboard from "@pages/AdminDashboard/ShopDashboard/ShopDashboard";
-import PaymentDashboard from "@pages/AdminDashboard/PaymentDashboard/PaymentDashboard";
-import GamificationDashboard from "@pages/AdminDashboard/GamificationDashboard/GamificationDashboard";
-import AiMonitorDashboard from "@pages/AdminDashboard/AiMonitorDashboard/AiMonitorDashboard";
-import ModerationDashboard from "@pages/AdminDashboard/ModerationDashboard/ModerationDashboard";
-import Homepage from "@pages/Homepage/Homepage/Homepage";
-import MyWordSets from "@pages/Homepage/MyWordSets/MyWordSets";
-import WordSetList from "@pages/Homepage/WordSetList/WordSetList";
-import TermPage from "@pages/Term/Term";
+import UserDashboard from "@/features/admin/pages/UserDashboard/UserDashboard";
+import WordSetDashboard from "@/features/admin/pages/WordSetDashboard/WordSetDashboard";
+import ShopDashboard from "@/features/admin/pages/ShopDashboard/ShopDashboard";
+import PaymentDashboard from "@/features/admin/pages/PaymentDashboard/PaymentDashboard";
+import GamificationDashboard from "@/features/admin/pages/GamificationDashboard/GamificationDashboard";
+import AiMonitorDashboard from "@/features/admin/pages/AiMonitorDashboard/AiMonitorDashboard";
+import ModerationDashboard from "@/features/admin/pages/ModerationDashboard/ModerationDashboard";
+import Homepage from "@/features/home/pages/Homepage/Homepage";
+import MyWordSets from "@/features/home/pages/MyWordSets/MyWordSets";
+import WordSetList from "@/features/home/pages/WordSetList/WordSetList";
+import TermPage from "@/features/wordsets/pages/Term/Term";
 import ProfileLayout from "@layouts/ProfileLayout/ProfileLayout";
-import FlashCard from "@pages/Learning/FlashCard/FlashCard";
-import MultipleChoice from "@pages/Learning/MultipleChoice/MultipleChoice";
+import FlashCard from "@/features/learning/pages/FlashCard/FlashCard";
+import MultipleChoice from "@/features/learning/pages/MultipleChoice/MultipleChoice";
 import LearningLayout from "@layouts/LeaningLayout/LearningLayout";
-import PostPage from "@pages/Profile/Profile/PostPage";
-import CrystalStore from "@pages/CrystalStore/CrystalStore";
-import PaymentResult from "@pages/PaymentResult/PaymentResult";
-import Quests from "@pages/Quests/Quests";
-import Shop from "@pages/Shop/Shop";
-import Leaderboard from "@pages/Leaderboard/Leaderboard";
-import BunSnap from "@pages/BunSnap/BunSnap";
+import PostPage from "@/features/profile/pages/Profile/PostPage";
+import CrystalStore from "@/features/payment/pages/CrystalStore/CrystalStore";
+import PaymentResult from "@/features/payment/pages/PaymentResult/PaymentResult";
+import Quests from "@/features/quest/pages/Quests";
+import Shop from "@/features/shop/pages/Shop";
+import Leaderboard from "@/features/leaderboard/pages/Leaderboard";
+import BunSnap from "@/features/bunsnap/pages/BunSnap";
 
 const publicRoutes = [
   // Homepage

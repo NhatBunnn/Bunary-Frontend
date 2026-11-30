@@ -9,7 +9,7 @@ import WordInput from "./components/WordInput/WordInput";
 import BulkImport from "./components/Dialogs/BulkImport/BulkImport";
 import AiUsageModal from "./components/AiUsageModal/AiUsageModal";
 import SuggestWordsModal from "./components/SuggestWordsModal/SuggestWordsModal";
-import { pollAiQueueTicket } from "../../../../api/aiApi";
+import { pollAiQueueTicket } from "../../api/aiApi";
 import { useFetcher } from "@api/fetcher";
 import { API_URL } from "@config/apiConfig";
 import {

@@ -7,12 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import { useUser } from "@context/UserProvider/UserProvider";
-import useLogout from "../../../hooks/auth/useLogout";
+import useLogout from "../../../features/auth/hooks/useLogout";
 import Loading from "../../../components/Loading/Loading";
 import Notify from "./Notify/Notify";
 import Search from "./Search/Search";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
-import useLogin from "@hooks/auth/useLogin";
+import useLogin from "@/features/auth/hooks/useLogin";
 import { useFetcher } from "@api/fetcher";
 
 const c = classNames.bind(styles);

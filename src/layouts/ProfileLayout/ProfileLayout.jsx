@@ -1,6 +1,6 @@
 import classNames from "classnames/bind";
 import styles from "./ProfileLayout.module.css";
-import ProfileCard from "@components/ProfileCard/ProfileCard";
+import ProfileCard from "@/features/profile/components/ProfileCard/ProfileCard";
 import DefaultLayout from "@layouts/DefaultLayout/DefaultLayout";
 import { useNavigate, useLocation } from "react-router-dom";
 import useProfileLayout from "./useProfileLayout";

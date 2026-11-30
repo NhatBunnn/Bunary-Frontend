@@ -4,7 +4,7 @@ import styles from "./LargeWordSet.module.css";
 import classNames from "classnames/bind";
 import { faStar, faBookOpen } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
-import ProfileHoverCard from "@components/ProfileHoverCard/ProfileHoverCard";
+import ProfileHoverCard from "@/features/profile/components/ProfileHoverCard/ProfileHoverCard";
 import UserAvatar from "@components/UserAvatar/UserAvatar";
 import { useEquippedCosmetics } from "@utils/cosmetics";
 
