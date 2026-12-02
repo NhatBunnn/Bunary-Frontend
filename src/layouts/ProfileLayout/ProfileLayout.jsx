@@ -2,7 +2,7 @@ import classNames from "classnames/bind";
 import styles from "./ProfileLayout.module.css";
 import ProfileCard from "@/features/profile/components/ProfileCard/ProfileCard";
 import DefaultLayout from "@layouts/DefaultLayout/DefaultLayout";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import useProfileLayout from "./useProfileLayout";
 import { useEffect, useState } from "react";
 import Loading from "@components/Loading/Loading";
@@ -26,11 +26,12 @@ function ProfileLayout({ children }) {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const { username } = useParams();
   const [activePreset, setActivePreset] = useState("default");
 
   useEffect(() => {
     fetchUserByUserName();
-  }, []);
+  }, [username]);
 
   if (loading) return <Loading />;
 

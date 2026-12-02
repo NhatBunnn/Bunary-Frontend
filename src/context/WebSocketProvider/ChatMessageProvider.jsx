@@ -1,7 +1,6 @@
 import { useFetcher } from "@api/fetcher";
 import { useWebsocket } from "@context/WebSocketProvider/WebSocketProvider";
-import useAppBase from "@hooks/useAppBase";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 const ChatMessageContext = createContext(null);
 
@@ -9,13 +8,35 @@ export const useChatMessage = () => useContext(ChatMessageContext);
 
 function ChatMessageProvider({ children }) {
   const { stompClientRef, isConnected } = useWebsocket();
-
-  const { setLoading, loading } = useAppBase();
   const { fetcher } = useFetcher();
 
-  const [chatMessages, setChatMessages] = useState({});
+  const [conversations, setConversations] = useState([]);
+  const [messagesByConv, setMessagesByConv] = useState({});
+  const openConvIdsRef = useRef(new Set());
 
-  console.log("chatMessages", chatMessages);
+  const setOpenConversationIds = useCallback((ids) => {
+    openConvIdsRef.current = new Set(ids);
+  }, []);
+
+  const fetchConversations = useCallback(async () => {
+    try {
+      const response = await fetcher({
+        url: "/api/v1/chat/conversations",
+        method: "GET",
+      });
+      if (Array.isArray(response?.data)) {
+        setConversations(response.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch conversations:", error);
+    }
+  }, [fetcher]);
+
+  useEffect(() => {
+    if (isConnected) {
+      fetchConversations();
+    }
+  }, [isConnected, fetchConversations]);
 
   useEffect(() => {
     if (!stompClientRef?.current || !isConnected) return;
@@ -24,70 +45,225 @@ function ChatMessageProvider({ children }) {
 
     const subscription = client.subscribe("/user/queue/messages", (message) => {
       const newMsg = JSON.parse(message.body);
-      console.log("Nhận tin nhắn từ server:", newMsg);
+      const convId = newMsg.conversationId;
+      if (!convId) return;
 
-      setChatMessages((prev) => ({
-        ...prev,
-        [newMsg.senderId]: [...(prev[newMsg.senderId] || []), newMsg],
-      }));
+      setMessagesByConv((prev) => {
+        const existing = prev[convId] || { items: [], page: 0, hasMore: true, fetched: false };
+        if (newMsg.id && existing.items.some((m) => m.id === newMsg.id)) {
+          return prev;
+        }
+        return {
+          ...prev,
+          [convId]: {
+            ...existing,
+            items: [...existing.items, newMsg],
+          },
+        };
+      });
+
+      setConversations((prev) => {
+        const idx = prev.findIndex((c) => c.id === convId);
+        if (idx === -1) {
+          fetchConversations();
+          return prev;
+        }
+        const target = prev[idx];
+        const isOpen = openConvIdsRef.current.has(convId);
+        const updated = {
+          ...target,
+          lastMessageContent: newMsg.messageContent,
+          lastMessageSenderId: newMsg.senderId,
+          lastMessageAt: newMsg.timestamp,
+          unreadCount: isOpen ? 0 : (target.unreadCount || 0) + 1,
+        };
+        const rest = prev.filter((c) => c.id !== convId);
+        return [updated, ...rest];
+      });
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [stompClientRef, isConnected]);
+  }, [stompClientRef, isConnected, fetchConversations]);
 
-  const fetchMessagesById = async (receiverId) => {
-    if (receiverId in chatMessages) {
-      return;
-    }
+  const fetchMessages = useCallback(
+    async (conversationId, page = 0) => {
+      if (!conversationId) return;
 
-    setLoading(true);
-    try {
-      const response = await fetcher({
-        url: `/api/v1/chatmessages/${receiverId}`,
-        method: "GET",
-        params: {},
-      });
+      try {
+        const response = await fetcher({
+          url: `/api/v1/chat/conversations/${conversationId}/messages`,
+          method: "GET",
+          params: { page, size: 20 },
+        });
 
-      // sắp xếp lại để tin nhắn mới đứng ở cuối box chat và cũ  thì đứng đầu
-      const sortedMessages = response.data.sort(
-        (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+        const rawList = Array.isArray(response?.data) ? response.data : [];
+        const sortedAsc = [...rawList].sort(
+          (a, b) => new Date(a.timestamp) - new Date(b.timestamp)
+        );
+
+        const pagination = response?.pagination;
+        const hasMore = pagination
+          ? pagination.currentPage + 1 < pagination.totalPages
+          : rawList.length === 20;
+
+        setMessagesByConv((prev) => {
+          const existing = prev[conversationId] || { items: [], page: 0, hasMore: true, fetched: false };
+          if (page === 0) {
+            return {
+              ...prev,
+              [conversationId]: {
+                items: sortedAsc,
+                page: 0,
+                hasMore,
+                fetched: true,
+              },
+            };
+          }
+
+          const existingIds = new Set(existing.items.map((m) => m.id));
+          const olderUnique = sortedAsc.filter((m) => !existingIds.has(m.id));
+          return {
+            ...prev,
+            [conversationId]: {
+              items: [...olderUnique, ...existing.items],
+              page,
+              hasMore,
+              fetched: true,
+            },
+          };
+        });
+      } catch (error) {
+        console.error("Failed to fetch messages:", error);
+      }
+    },
+    [fetcher]
+  );
+
+  const markAsRead = useCallback(
+    async (conversationId) => {
+      if (!conversationId) return;
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, unreadCount: 0 } : c))
       );
+      try {
+        await fetcher({
+          url: `/api/v1/chat/conversations/${conversationId}/read`,
+          method: "POST",
+        });
+      } catch (error) {
+        console.error("Failed to mark as read:", error);
+      }
+    },
+    [fetcher]
+  );
 
-      setChatMessages({ [receiverId]: sortedMessages || [] });
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const sendMessageChat = useCallback(
+    (conversationId, messageContent) => {
+      const client = stompClientRef.current;
+      if (!client || !client.connected) {
+        console.warn("WebSocket chưa kết nối");
+        return false;
+      }
 
-  const sendMessageChat = (receiver, sender, messageContent) => {
-    const client = stompClientRef.current;
-    if (!client || !client.connected)
-      return console.warn("WebSocket chưa kết nối");
+      const trimmed = messageContent?.trim();
+      if (!trimmed) return false;
 
-    const msg = {
-      senderId: sender.id,
-      receiverId: receiver.id,
-      messageContent,
-    };
+      client.publish({
+        destination: "/app/chat.send",
+        body: JSON.stringify({
+          conversationId,
+          messageContent: trimmed,
+        }),
+      });
+      return true;
+    },
+    [stompClientRef]
+  );
 
-    client.publish({
-      destination: "/app/chat.send",
-      body: JSON.stringify(msg),
-    });
+  const getOrCreateDirectConversation = useCallback(
+    async (targetUserId) => {
+      const response = await fetcher({
+        url: `/api/v1/chat/conversations/direct/${targetUserId}`,
+        method: "POST",
+      });
+      const conv = response?.data;
+      if (conv) {
+        setConversations((prev) => {
+          const exists = prev.some((c) => c.id === conv.id);
+          return exists ? prev.map((c) => (c.id === conv.id ? conv : c)) : [conv, ...prev];
+        });
+      }
+      return conv;
+    },
+    [fetcher]
+  );
 
-    setChatMessages((prev) => ({
-      ...prev,
-      [receiver.id]: [...(prev[receiver.id] || []), msg],
-    }));
-  };
+  const createGroupConversation = useCallback(
+    async (name, memberIds) => {
+      const response = await fetcher({
+        url: "/api/v1/chat/conversations/group",
+        method: "POST",
+        data: { name, memberIds },
+      });
+      const conv = response?.data;
+      if (conv) {
+        setConversations((prev) => [conv, ...prev.filter((c) => c.id !== conv.id)]);
+      }
+      return conv;
+    },
+    [fetcher]
+  );
+
+  const addGroupMembers = useCallback(
+    async (conversationId, memberIds) => {
+      const response = await fetcher({
+        url: `/api/v1/chat/conversations/${conversationId}/members`,
+        method: "POST",
+        data: { memberIds },
+      });
+      const conv = response?.data;
+      if (conv) {
+        setConversations((prev) => prev.map((c) => (c.id === conv.id ? conv : c)));
+      }
+      return conv;
+    },
+    [fetcher]
+  );
+
+  const leaveGroup = useCallback(
+    async (conversationId) => {
+      await fetcher({
+        url: `/api/v1/chat/conversations/${conversationId}/leave`,
+        method: "POST",
+      });
+      setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+    },
+    [fetcher]
+  );
+
+  const totalUnreadCount = conversations.reduce(
+    (sum, c) => sum + (c.unreadCount || 0),
+    0
+  );
 
   return (
     <ChatMessageContext.Provider
-      value={{ chatMessages, sendMessageChat, fetchMessagesById }}
+      value={{
+        conversations,
+        totalUnreadCount,
+        messagesByConv,
+        fetchConversations,
+        fetchMessages,
+        sendMessageChat,
+        markAsRead,
+        getOrCreateDirectConversation,
+        createGroupConversation,
+        addGroupMembers,
+        leaveGroup,
+        setOpenConversationIds,
+      }}
     >
       {children}
     </ChatMessageContext.Provider>

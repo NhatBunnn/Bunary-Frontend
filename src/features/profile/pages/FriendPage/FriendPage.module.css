@@ -1,205 +1,230 @@
-/* FriendPage - Minimalist Design */
-
 .friendPage {
   max-width: 100%;
+  padding-bottom: 2rem;
 }
 
 /* Header */
 .header {
-  padding: 1.5rem 0 1rem;
-  border-bottom: 1px solid #eff3f4;
-  margin-bottom: 1.5rem;
+  padding: 1.25rem 0 1rem;
+  border-bottom: 1px solid #eef2f6;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .title {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: #0f1419;
-  margin: 0 0 0.25rem;
+  color: #0f172a;
+  margin: 0 0 0.2rem;
 }
 
 .count {
   font-size: 0.875rem;
-  color: #536471;
-  font-weight: 400;
+  color: #64748b;
+  font-weight: 500;
 }
 
 /* Search */
 .searchWrapper {
-  margin-bottom: 1.5rem;
+  position: relative;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  color: #94a3b8;
+  pointer-events: none;
 }
 
 .searchInput {
   width: 100%;
-  padding: 0.875rem 1rem;
-  border: 1px solid #eff3f4;
-  border-radius: 9999px;
-  font-size: 0.9375rem;
-  color: #0f1419;
-  background-color: #f7f9f9;
-  transition: all 0.2s;
+  padding: 0.75rem 1rem 0.75rem 2.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  color: #0f172a;
+  background-color: #f8fafc;
+  transition: all 0.18s ease;
   outline: none;
 }
 
 .searchInput:focus {
   background-color: #ffffff;
-  border-color: #1d9bf0;
-  box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.1);
+  border-color: var(--color-primary, #5865f2);
+  box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.12);
 }
 
 .searchInput::placeholder {
-  color: #536471;
+  color: #94a3b8;
 }
 
 /* Friends Grid */
 .friendsGrid {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.85rem;
 }
 
 /* Friend Card */
 .friendCard {
   background: #ffffff;
-  border: 1px solid #eff3f4;
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 1rem;
-  transition: all 0.2s;
+  gap: 0.85rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .friendCard:hover {
-  background-color: #f7f9f9;
-  border-color: #d1d3d9;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  border-color: rgba(88, 101, 242, 0.25);
 }
 
-.avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #eff3f4;
-  transition: transform 0.2s;
+.avatarWrap {
+  cursor: pointer;
   flex-shrink: 0;
 }
 
+.avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f1f5f9;
+  transition: transform 0.2s ease;
+}
+
 .friendCard:hover .avatar {
-  transform: scale(1.05);
-  border-color: #1d9bf0;
+  transform: scale(1.04);
 }
 
 .info {
   flex: 1;
+  min-width: 0;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
+  gap: 2px;
 }
 
 .name {
-  font-size: 0.9375rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: #0f1419;
+  color: #0f172a;
   margin: 0;
-  cursor: pointer;
-  transition: color 0.2s;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.name:hover {
-  color: #1d9bf0;
+.info:hover .name {
+  color: var(--color-primary, #5865f2);
 }
 
 .username {
-  font-size: 0.875rem;
-  color: #536471;
-}
-
-.mutual {
-  font-size: 0.8125rem;
-  color: #536471;
+  font-size: 0.8rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Actions */
 .actions {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .actionBtn {
-  display: flex;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
+  gap: 6px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
-  border: none;
-  width: 36px;
-  height: 36px;
+  transition: all 0.15s ease;
 }
 
 .actionBtn.primary {
-  background-color: #1d9bf0;
-  color: #ffffff;
+  background: #eef2ff;
+  color: var(--color-primary, #5865f2);
 }
 
 .actionBtn.primary:hover {
-  background-color: #1a8cd8;
+  background: var(--color-primary, #5865f2);
+  color: #ffffff;
 }
 
-.actionBtn.secondary {
-  background-color: transparent;
-  color: #536471;
-  border: 1px solid #eff3f4;
+.actionBtn.danger {
+  width: 36px;
+  padding: 0;
+  background: #f8fafc;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
 }
 
-.actionBtn.secondary:hover {
-  background-color: #f7f9f9;
-  border-color: #d1d3d9;
+.actionBtn.danger:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.actionBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Empty State */
 .emptyState {
   text-align: center;
-  padding: 3rem 1rem;
-  color: #536471;
+  padding: 3.5rem 1.5rem;
+  background: #f8fafc;
+  border: 1px dashed #e2e8f0;
+  border-radius: 16px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-.emptyState p {
-  font-size: 0.9375rem;
+.emptyIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #eef2ff;
+  color: var(--color-primary, #5865f2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.emptyTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e293b;
   margin: 0;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .friendsGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .header {
-    padding: 1rem 0;
-  }
-
-  .title {
-    font-size: 1.25rem;
-  }
-
-  .friendCard {
-    padding: 1rem;
-  }
-
-  .avatar {
-    width: 64px;
-    height: 64px;
-  }
+.emptyDesc {
+  font-size: 0.875rem;
+  color: #64748b;
+  max-width: 340px;
 }

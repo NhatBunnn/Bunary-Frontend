@@ -5,37 +5,46 @@ import { useEffect, useState } from "react";
 
 function useUserList() {
   const { setLoading, loading } = useAppBase();
-
   const { fetcher } = useFetcher();
-
   const [userList, setUserList] = useState([]);
-
   const { user, loading: userLoading } = useUser();
 
   useEffect(() => {
-    if (userLoading) return;
+    if (userLoading || !user?.id) return;
 
-    const fetch = async () => {
+    let mounted = true;
+    const fetchSuggestions = async () => {
       setLoading(true);
       try {
         const response = await fetcher({
           url: "/api/v1/users/suggestions",
           method: "GET",
           params: {
-            pageSize: 10,
+            pageSize: 12,
           },
         });
-        setUserList(response.data);
+        if (mounted && Array.isArray(response?.data)) {
+          setUserList(
+            response.data.filter((u) => u.friendshipStatus !== "ACCEPTED")
+          );
+        }
       } catch (e) {
         console.error(e);
       } finally {
-        setLoading(false);
+        if (mounted) setLoading(false);
       }
     };
-    fetch();
-  }, []);
+    fetchSuggestions();
+    return () => {
+      mounted = false;
+    };
+  }, [userLoading, user?.id, fetcher, setLoading]);
 
-  return { userList, loading, user };
+  const removeSuggestion = (userId) => {
+    setUserList((prev) => prev.filter((u) => u.id !== userId));
+  };
+
+  return { userList, loading, user, removeSuggestion };
 }
 
 export default useUserList;

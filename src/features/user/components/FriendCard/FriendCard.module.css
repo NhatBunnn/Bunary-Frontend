@@ -1,28 +1,29 @@
-/* Common card style */
 .friendCard {
-  width: 180px;
-  background-color: var(--color-white);
-  border-radius: 12px;
-  border: 1px solid #f1f5f9;
-  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  width: 188px;
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s, border-color 0.3s;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
   display: flex;
   flex-direction: column;
 }
 
 .friendCard:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  border-color: #e2e8f0;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+  border-color: rgba(88, 101, 242, 0.28);
 }
 
 .imageContainer {
   width: 100%;
-  aspect-ratio: 1/1;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  background-color: #f8fafc;
+  background-color: #f1f5f9;
   position: relative;
 }
 
@@ -30,31 +31,44 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.4s ease;
 }
 
 .friendCard:hover .imageContainer img {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .info {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  text-align: center;
+  gap: 10px;
   background-color: #ffffff;
   flex: 1;
 }
 
+.textGroup {
+  text-align: center;
+  min-width: 0;
+}
+
 .name {
-  font-size: 0.95rem;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #334155;
+  color: #0f172a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-bottom: 2px;
+  line-height: 1.3;
+}
+
+.username {
+  font-size: 12px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
 }
 
 .actions {
@@ -64,20 +78,71 @@
   margin-top: auto;
 }
 
-/* Hover buttons inside the card */
-.actions .button.default:hover,
-.actions .button.outline:hover {
+.btn {
+  width: 100%;
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btnPrimary {
+  background: var(--color-primary, #5865f2);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(88, 101, 242, 0.22);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  opacity: 0.92;
   transform: translateY(-1px);
-  /* nhẹ nhàng */
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.btnPending {
+  background: #eef2ff;
+  color: var(--color-primary, #5865f2);
+  border: 1px solid rgba(88, 101, 242, 0.2);
+}
+
+.btnPending:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.btnSecondary {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: #eef2ff;
+  color: var(--color-primary, #5865f2);
 }
 
 @media (max-width: 576px) {
   .friendCard {
-    width: 152px;
+    width: 158px;
   }
 
   .info {
     padding: 10px;
+    gap: 8px;
+  }
+
+  .btn {
+    height: 32px;
+    font-size: 12.5px;
   }
 }

@@ -10,6 +10,7 @@ import { useUser } from "@context/UserProvider/UserProvider";
 import useLogout from "../../../features/auth/hooks/useLogout";
 import Loading from "../../../components/Loading/Loading";
 import Notify from "./Notify/Notify";
+import ChatInbox from "@/features/chat/components/ChatInbox";
 import Search from "./Search/Search";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import useLogin from "@/features/auth/hooks/useLogin";
@@ -143,6 +144,9 @@ function Header({ onMenuClick, onRankingMenu }) {
             <Link to="/store" className={c("icon", "storeIcon", "link-no-style")} title="Cửa hàng Crystal">
               <FontAwesomeIcon icon={faStore} />
             </Link>
+            <div className={c("chatInboxWrap")}>
+              <ChatInbox />
+            </div>
             <div className={c("notifyWrap")}>
               <Notify />
             </div>

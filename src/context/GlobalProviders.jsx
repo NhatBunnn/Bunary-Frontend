@@ -14,11 +14,9 @@ function GlobalProfiders({ children }) {
         <WebSocketProviderWrapper>
           <ChatWindowProvider>
             <UserProviderWrapper>
-              <WebSocketProvider>
-                <CreateCollectionProvider>
-                  <UIProvider>{children}</UIProvider>
-                </CreateCollectionProvider>
-              </WebSocketProvider>
+              <CreateCollectionProvider>
+                <UIProvider>{children}</UIProvider>
+              </CreateCollectionProvider>
             </UserProviderWrapper>
           </ChatWindowProvider>
         </WebSocketProviderWrapper>
