@@ -17,7 +17,8 @@ function FriendPage() {
   const { openChatWindow } = useChatWindow();
   const { showNotification, te } = useAppBase();
   const navigate = useNavigate();
-  const { username } = useParams();
+  const { handle } = useParams();
+  const username = handle?.startsWith("@") ? handle.slice(1) : undefined;
 
   const [friends, setFriends] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -134,7 +135,7 @@ function FriendPage() {
             <div key={friend.id} className={c("friendCard")}>
               <div
                 className={c("avatarWrap")}
-                onClick={() => navigate(`/u/${friend.username}`)}
+                onClick={() => navigate(`/@${friend.username}`)}
               >
                 <Image
                   src={friend.avatar}
@@ -146,7 +147,7 @@ function FriendPage() {
 
               <div
                 className={c("info")}
-                onClick={() => navigate(`/u/${friend.username}`)}
+                onClick={() => navigate(`/@${friend.username}`)}
               >
                 <h3 className={c("name")}>{friend.fullName || friend.username}</h3>
                 <span className={c("username")}>@{friend.username}</span>

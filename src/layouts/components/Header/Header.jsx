@@ -184,8 +184,9 @@ function Header({ onMenuClick, onRankingMenu }) {
                   {/* dropdown-content */}
                   <div className={c("dropdown-content")}>
                     <Link
-                      to="/profile"
+                      to={user?.username ? `/@${user.username}` : "/"}
                       className={c("personal-page", "link-no-style")}
+                      onClick={() => setOpenDropDown(false)}
                     >
                       Trang cá nhân
                     </Link>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNotification } from "../context/NotificationProvider";
 import { useFetcher } from "@api/fetcher";
 import { useUser } from "@context/UserProvider/UserProvider";
+import { processImageForUpload } from "@/utils/imageProcessor";
 
 const FIELD_META = {
   avatar: {
@@ -220,7 +221,12 @@ function useSettingDialog({ field, initialValue, flashcardSettings, onSuccess, o
         setError("Vui lòng chọn một ảnh mới.");
         return;
       }
-      formData.append("avatarFile", avatarFile);
+      const processedAvatar = await processImageForUpload(avatarFile, {
+        maxWidth: 512,
+        maxHeight: 512,
+        quality: 0.92,
+      });
+      formData.append("avatarFile", processedAvatar);
     } else if (field === "fullName") {
       if (!lastName.trim() || !firstName.trim()) {
         setError("Vui lòng nhập đầy đủ họ và tên.");

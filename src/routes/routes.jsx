@@ -41,6 +41,7 @@ import Quests from "@/features/quest/pages/Quests";
 import Shop from "@/features/shop/pages/Shop";
 import Leaderboard from "@/features/leaderboard/pages/Leaderboard";
 import BunSnap from "@/features/bunsnap/pages/BunSnap";
+import CommunityPage from "@/features/community/pages/CommunityPage";
 
 const publicRoutes = [
   // Homepage
@@ -65,6 +66,7 @@ const publicRoutes = [
   { path: "/shop", Page: Shop, Layout: DefaultLayout },
   { path: "/leaderboard", Page: Leaderboard, Layout: DefaultLayout },
   { path: "/bunsnap", Page: BunSnap, Layout: DefaultLayout },
+  { path: "/community", Page: CommunityPage, Layout: DefaultLayout },
   { path: "/payment-result", Page: PaymentResult, Layout: DefaultLayout },
 
   // FallBack
@@ -96,8 +98,8 @@ const privateRoutes = [
   },
 
   // Profile
-  { path: "/u/:username", Page: PostPage, Layout: ProfileLayout },
-  { path: "/u/:username/friends", Page: FriendPage, Layout: ProfileLayout },
+  { path: "/:handle", Page: PostPage, Layout: ProfileLayout },
+  { path: "/:handle/friends", Page: FriendPage, Layout: ProfileLayout },
 ];
 
 const guestRoutes = [

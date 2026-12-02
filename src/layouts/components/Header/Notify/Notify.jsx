@@ -46,7 +46,7 @@ function Notify() {
         navigate(`/wordset/${notification.targetId}/a`);
         break;
       case "FRIENDSHIP":
-        navigate(`/u/${notification.targetId}`);
+        navigate(`/@${notification.targetId}`);
         break;
       default:
         navigate("/");

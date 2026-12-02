@@ -78,7 +78,7 @@ function FriendCard({ user, openChatWindow, className }) {
   return (
     <div
       className={c("friendCard", className)}
-      onClick={() => navigate(`/u/${user?.username}`)}
+      onClick={() => navigate(`/@${user?.username}`)}
     >
       <div className={c("imageContainer")}>
         <Image src={user?.avatar || Images.avatar} alt={user?.fullName} />

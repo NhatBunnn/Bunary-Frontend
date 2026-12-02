@@ -407,7 +407,7 @@ function Leaderboard() {
                   <div
                     key={user.userId}
                     className={c("podiumCard", `rank${user.rank}`)}
-                    onClick={() => navigate(`/u/${user.username}`)}
+                    onClick={() => navigate(`/@${user.username}`)}
                   >
                     <div className={c("podiumRankBadge", `badgeRank${user.rank}`)}>
                       #{user.rank}
@@ -477,7 +477,7 @@ function Leaderboard() {
 
                       <div
                         className={c("tableRow", { isMe: user.isMe })}
-                        onClick={() => navigate(`/u/${user.username}`)}
+                        onClick={() => navigate(`/@${user.username}`)}
                       >
                         <div className={c("rankCell")}>
                           <span className={c("rankNum")}>#{rank}</span>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import classNames from "classnames/bind";
 import { Heart, MessageCircle, Share2, Send, Bookmark, Check } from "lucide-react";
 import styles from "./PostPage.module.css";
@@ -8,6 +9,21 @@ import usePostPage from "./usePostPage";
 
 const c = classNames.bind(styles);
 
+function formatRelativeTime(isoString) {
+  if (!isoString) return "Vừa xong";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (diffSec < 60) return "Vừa xong";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} phút trước`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `${diffHour} giờ trước`;
+  const diffDay = Math.floor(diffHour / 24);
+  if (diffDay < 7) return `${diffDay} ngày trước`;
+  return date.toLocaleDateString("vi-VN");
+}
+
 const COMPOSER_TAGS = ["Chia sẻ từ vựng", "Ghi chú học tập", "Thành tích"];
 const FEED_FILTERS = [
   { id: "all", label: "Tất cả bài viết" },
@@ -15,7 +31,7 @@ const FEED_FILTERS = [
   { id: "Thành tích", label: "Thành tích" },
 ];
 
-function PostComposer({ user, onCreatePost }) {
+export function PostComposer({ user, onCreatePost }) {
   const [content, setContent] = useState("");
   const [selectedTag, setSelectedTag] = useState("Chia sẻ từ vựng");
   const avatar = user?.avatar || Images.avatar;
@@ -67,9 +83,12 @@ function PostComposer({ user, onCreatePost }) {
   );
 }
 
-function PostItem({ post }) {
+export function PostItem({ post }) {
+  const { user: currentUser } = useUser() || {};
   const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(post?.stats?.likes ?? 0);
+  const [likesCount, setLikesCount] = useState(
+    post?.likeCount ?? post?.reactionCount ?? post?.stats?.likes ?? 0
+  );
   const [savedWord, setSavedWord] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showComments, setShowComments] = useState(false);
@@ -88,7 +107,10 @@ function PostItem({ post }) {
       ...prev,
       {
         id: Date.now(),
-        author: { name: "Minh Nhật", avatar: Images.avatar },
+        author: {
+          name: currentUser?.fullName || currentUser?.username || "Bạn",
+          avatar: currentUser?.avatar || Images.avatar,
+        },
         content: commentText.trim(),
         date: "Vừa xong",
       },
@@ -97,25 +119,34 @@ function PostItem({ post }) {
   };
 
   const handleShare = () => {
+    if (post?.user?.username && navigator.clipboard) {
+      navigator.clipboard
+        .writeText(`${window.location.origin}/@${post.user.username}`)
+        .catch(() => {});
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+
+  const authorProfilePath = post?.user?.username ? `/@${post.user.username}` : "#";
 
   return (
     <article className={c("postCard")}>
       <div className={c("postHeader")}>
         <div className={c("authorGroup")}>
-          <Image
-            src={post?.user?.avatar || Images.avatar}
-            className={c("postAvatar")}
-            alt="Author"
-          />
+          <Link to={authorProfilePath} className="link-no-style">
+            <Image
+              src={post?.user?.avatar || Images.avatar}
+              className={c("postAvatar")}
+              alt="Author"
+            />
+          </Link>
           <div>
-            <div className={c("authorName")}>
-              {post?.user?.fullName || "Minh Nhật"}
-            </div>
+            <Link to={authorProfilePath} className={c("authorName", "link-no-style")}>
+              {post?.user?.fullName || post?.user?.username || "Người dùng"}
+            </Link>
             <div className={c("postMeta")}>
-              @{post?.user?.username || "minhnhat"} • {post?.createdAt}
+              @{post?.user?.username || "user"} • {formatRelativeTime(post?.createdAt)}
             </div>
           </div>
         </div>
@@ -235,12 +266,18 @@ function PostItem({ post }) {
 
 function PostPage() {
   const { user } = useUser();
-  const { createPost, posts, fetchMyPosts } = usePostPage();
+  const { handle } = useParams();
+  const username = handle?.startsWith("@") ? handle.slice(1) : undefined;
+  const isOwnProfile = !username || username === user?.username;
+
+  const { createPost, posts, fetchPosts } = usePostPage();
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    fetchMyPosts();
-  }, []);
+    if (username || isOwnProfile) {
+      fetchPosts({ username, isOwnProfile });
+    }
+  }, [username, isOwnProfile, fetchPosts]);
 
   const filteredPosts =
     filter === "all"
@@ -249,7 +286,14 @@ function PostPage() {
 
   return (
     <div className={c("postFeed")}>
-      <PostComposer user={user} onCreatePost={createPost} />
+      {isOwnProfile && (
+        <PostComposer
+          user={user}
+          onCreatePost={(content, files) =>
+            createPost(content, files, { username, isOwnProfile })
+          }
+        />
+      )}
 
       <div className={c("filterBar")}>
         <div className={c("filterTabs")}>

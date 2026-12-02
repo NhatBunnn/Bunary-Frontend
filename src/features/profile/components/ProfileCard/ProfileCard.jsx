@@ -34,8 +34,8 @@ function ProfileCard({
   className,
   user,
   friendStatus,
-
   setFriendStatus,
+  onProfileUpdated,
 }) {
   const {
     sendFriendRequest,
@@ -55,7 +55,9 @@ function ProfileCard({
     return () => window.removeEventListener(COSMETICS_UPDATED_EVENT, onUpdate);
   }, []);
 
-  const isCurrentUser = !user?.id || !currentUser?.id || user.id === currentUser.id;
+  const isCurrentUser = Boolean(user?.id && currentUser?.id && user.id === currentUser.id);
+  const bannerUrl = user?.profile?.banner || user?.banner;
+  const bioText = user?.profile?.bio || user?.bio;
   const activeFrame =
     user?.avatarFrame || user?.avatarDecoKey || (isCurrentUser ? localCosmetics.avatarFrame : null);
   const activeBannerKey =
@@ -84,20 +86,20 @@ function ProfileCard({
       <div
         className={c("banner-wrapper")}
         style={
-          !user?.banner && activeBannerKey && BANNER_STYLES[activeBannerKey]
+          !bannerUrl && activeBannerKey && BANNER_STYLES[activeBannerKey]
             ? { background: BANNER_STYLES[activeBannerKey] }
             : undefined
         }
       >
-        {user?.banner && (
-          <Image src={user.banner} className={c("banner")} alt="Banner" />
+        {bannerUrl && (
+          <Image src={bannerUrl} className={c("banner")} alt="Banner" />
         )}
       </div>
 
       <div className={c("card-content")}>
         <div className={c("card-header-row")}>
           <div className={c("avatar-wrapper")}>
-            <Link to={`/u/${user?.username}`}>
+            <Link to={`/@${user?.username}`}>
               <UserAvatar
                 src={user?.avatar}
                 alt="Avatar"
@@ -164,7 +166,7 @@ function ProfileCard({
 
           <div className={c("section-block")}>
             <div className={c("section-title")}>About Me</div>
-            <p className={c("bio")}>{user?.bio || "No bio yet."}</p>
+            <p className={c("bio")}>{bioText || "Chưa có giới thiệu."}</p>
           </div>
 
           <div className={c("learning-stats")}>
@@ -209,12 +211,14 @@ function ProfileCard({
           </div>
 
           <div className={c("actions")}>
-            <Button
-              label="Edit Profile"
-              className={c("editBtn")}
-              onClick={() => setIsEditModalOpen(true)}
-            />
-            {friendStatus === "NONE" && (
+            {isCurrentUser && (
+              <Button
+                label="Edit Profile"
+                className={c("editBtn")}
+                onClick={() => setIsEditModalOpen(true)}
+              />
+            )}
+            {!isCurrentUser && friendStatus === "NONE" && (
               <Button
                 primary
                 className={c("blurpleBtn")}
@@ -222,7 +226,7 @@ function ProfileCard({
                 onClick={() => sendFriendRequest(user.id, setFriendStatus)}
               />
             )}
-            {friendStatus === "PENDING_RECEIVED" && (
+            {!isCurrentUser && friendStatus === "PENDING_RECEIVED" && (
               <Button
                 primary
                 className={c("blurpleBtn")}
@@ -230,7 +234,7 @@ function ProfileCard({
                 onClick={() => acceptFriendRequest(user.id, setFriendStatus)}
               />
             )}
-            {friendStatus === "PENDING_SENT" && (
+            {!isCurrentUser && friendStatus === "PENDING_SENT" && (
               <Button
                 primary
                 className={c("blurpleBtn")}
@@ -238,7 +242,7 @@ function ProfileCard({
                 onClick={() => unsendFriendRequest(user.id, setFriendStatus)}
               />
             )}
-            {friendStatus === "ACCEPTED" && (
+            {!isCurrentUser && friendStatus === "ACCEPTED" && (
               <div style={{ position: "relative" }}>
                 <Button
                   primary
@@ -286,6 +290,7 @@ function ProfileCard({
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         user={user}
+        onProfileUpdated={onProfileUpdated}
       />
     </div>
   );

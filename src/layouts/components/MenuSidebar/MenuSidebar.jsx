@@ -1,7 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import {
   Home,
-  User,
   Users,
   Sparkles,
   X,
@@ -27,7 +26,6 @@ function MenuSidebar({ collapsed, className, onClose }) {
   const menuItems = [
     { hr: true },
     { icon: Home, label: "Trang chủ", to: "/" },
-    { icon: User, label: "Người dùng", to: `/u/${user?.username || "minhnhat"}` },
     { icon: Users, label: "Cộng đồng", to: "/community" },
     { icon: Camera, label: "BunSnap", to: "/bunsnap" },
     { icon: BarChart, label: "Thống kê", to: "/stats" },

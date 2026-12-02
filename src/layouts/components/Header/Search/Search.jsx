@@ -261,7 +261,7 @@ function WordsetItem({ id, title, thumbnail, stat, level, onSelect }) {
 }
 
 function UserItem({ fullName, username, avatar, onSelect }) {
-  const target = username ? `/u/${username}` : null;
+  const target = username ? `/@${username}` : null;
 
   const content = (
     <>

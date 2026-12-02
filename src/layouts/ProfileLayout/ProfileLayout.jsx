@@ -6,6 +6,7 @@ import { useNavigate, useLocation, useParams } from "react-router-dom";
 import useProfileLayout from "./useProfileLayout";
 import { useEffect, useState } from "react";
 import Loading from "@components/Loading/Loading";
+import NotFound from "@pages/FallBack/NotFound/NotFound";
 
 const c = classNames.bind(styles);
 
@@ -22,18 +23,24 @@ function ProfileLayout({ children }) {
     setFriendStatus,
     user,
     loading,
+    notFound,
+    username,
   } = useProfileLayout();
 
   const navigate = useNavigate();
   const location = useLocation();
-  const { username } = useParams();
+  const { handle } = useParams();
   const [activePreset, setActivePreset] = useState("default");
 
   useEffect(() => {
-    fetchUserByUserName();
-  }, [username]);
+    if (handle?.startsWith("@")) {
+      fetchUserByUserName();
+    }
+  }, [handle, fetchUserByUserName]);
 
+  if (!handle?.startsWith("@")) return <NotFound />;
   if (loading) return <Loading />;
+  if (notFound) return <NotFound />;
 
   const presetObj = COSMETIC_PRESETS.find((p) => p.id === activePreset) || COSMETIC_PRESETS[0];
   const displayUser = {
@@ -54,6 +61,7 @@ function ProfileLayout({ children }) {
                 user={displayUser}
                 friendStatus={friendStatus}
                 setFriendStatus={setFriendStatus}
+                onProfileUpdated={fetchUserByUserName}
               />
 
               <div className={c("presetCard")}>
@@ -81,7 +89,7 @@ function ProfileLayout({ children }) {
                   className={c("navTabBtn", {
                     active: !location.pathname.endsWith("/friends"),
                   })}
-                  onClick={() => navigate(`/u/${user?.username || "minhnhat"}`)}
+                  onClick={() => navigate(`/@${user?.username || username}`)}
                 >
                   Bài viết
                 </button>
@@ -90,7 +98,7 @@ function ProfileLayout({ children }) {
                   className={c("navTabBtn", {
                     active: location.pathname.endsWith("/friends"),
                   })}
-                  onClick={() => navigate(`/u/${user?.username || "minhnhat"}/friends`)}
+                  onClick={() => navigate(`/@${user?.username || username}/friends`)}
                 >
                   Bạn bè
                 </button>

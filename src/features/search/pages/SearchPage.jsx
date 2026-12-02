@@ -388,7 +388,7 @@ function SearchPage() {
 }
 
 function UserResultCard({ user }) {
-  const target = user?.username ? `/u/${user.username}` : null;
+  const target = user?.username ? `/@${user.username}` : null;
 
   const cardInner = (
     <>
