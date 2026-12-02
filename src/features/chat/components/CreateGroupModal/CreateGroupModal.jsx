@@ -8,11 +8,12 @@ import styles from "./CreateGroupModal.module.css";
 import classNames from "classnames/bind";
 
 const c = classNames.bind(styles);
+const EMPTY_ARRAY = [];
 
 function CreateGroupModal({
   mode = "create", // "create" | "add"
-  existingMemberIds = [],
-  initialSelectedIds = [],
+  existingMemberIds = EMPTY_ARRAY,
+  initialSelectedIds = EMPTY_ARRAY,
   onClose,
   onSubmit,
 }) {
@@ -38,7 +39,7 @@ function CreateGroupModal({
         ]);
 
         const merged = [];
-        const seen = new Set([currentUser?.id, ...existingMemberIds].filter(Boolean));
+        const seen = new Set([currentUser?.id].filter(Boolean));
 
         const addList = (list) => {
           if (!Array.isArray(list)) return;
@@ -69,17 +70,24 @@ function CreateGroupModal({
     return () => {
       mounted = false;
     };
-  }, [fetcher, currentUser?.id, existingMemberIds]);
+  }, [fetcher, currentUser?.id]);
+
+  const existingMemberSet = useMemo(
+    () => new Set(existingMemberIds),
+    [existingMemberIds]
+  );
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter(
-      (u) =>
+    return users.filter((u) => {
+      if (existingMemberSet.has(u.id)) return false;
+      if (!q) return true;
+      return (
         u.fullName?.toLowerCase().includes(q) ||
         u.username?.toLowerCase().includes(q)
-    );
-  }, [users, search]);
+      );
+    });
+  }, [users, search, existingMemberSet]);
 
   const toggleSelect = (userId) => {
     setSelectedIds((prev) =>

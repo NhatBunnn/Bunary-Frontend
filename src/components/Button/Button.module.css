@@ -1,22 +1,17 @@
-:root {
-  --radius-round: 9999px;
-  --radius-small: 4px;
-  --color-primary: #007bff;
-  --color-primary-solid: #0056b3;
-  --color-default-text: #000;
-}
-
 .button {
-  padding: 6px 14px;
+  padding: 7px 14px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  /* khoảng cách icon-label */
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
-  border: none;
-  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+    box-shadow 0.18s ease, transform 0.15s ease;
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  border-radius: 10px;
 }
 
 .button:disabled {
@@ -32,43 +27,51 @@
 
 /* variant styles */
 .default {
-  border-radius: var(--radius-round);
-  background-color: var(--color-primary);
-  color: #fff;
+  border-radius: var(--radius-round, 9999px);
+  background: linear-gradient(135deg, var(--color-primary, #4facfe), #2d9bf0);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.26);
 }
 
 .menu {
-  border-radius: var(--radius-small);
+  border-radius: 8px;
   background: transparent;
-  color: var(--color-default-text);
+  color: #334155;
+  font-weight: 500;
 }
 
 .outline {
-  border-radius: var(--radius-round);
-  color: var(--color-primary-solid);
-  border: 1px solid var(--color-primary-solid);
-  background: transparent;
+  border-radius: var(--radius-round, 9999px);
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+  background: #ffffff;
 }
 
 .plain {
-  border-radius: var(--radius-round);
+  border-radius: var(--radius-round, 9999px);
   background: transparent;
-  color: var(--color-default-text);
+  color: #475569;
+  padding: 6px 12px;
 }
 
 /* hover styles */
-.default:hover {
-  background-color: #0056b3;
+.default:hover:not(:disabled) {
+  background: linear-gradient(135deg, #3898ec, #1d88e5);
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.35);
+  transform: translateY(-1px);
 }
 
-.menu:hover {
-  background-color: #f2f2f2;
+.menu:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  color: #0f172a;
 }
 
-.outline:hover {
-  background-color: rgba(0, 86, 179, 0.1);
+.outline:hover:not(:disabled) {
+  background-color: #f0f9ff;
+  border-color: var(--color-primary, #4facfe);
 }
 
-.plain:hover {
-  background-color: #f5f5f5;
+.plain:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  color: #0284c7;
 }

@@ -102,7 +102,7 @@ function ProfileCard({
                 src={user?.avatar}
                 alt="Avatar"
                 frame={activeFrame}
-                size={92}
+                size={72}
                 status="online"
                 imgClassName={c("avatar")}
               />

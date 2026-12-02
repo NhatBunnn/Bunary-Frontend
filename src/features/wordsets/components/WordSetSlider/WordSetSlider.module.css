@@ -57,19 +57,29 @@
 
 .btn-leftArrow,
 .btn-rightArrow {
-  background-color: var(--color-white);
+  background-color: var(--color-white, #ffffff);
   display: inline-flex;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   align-items: center;
   justify-content: center;
-  border-radius: 100px;
-  border: 1px solid #5c5b5b;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   cursor: pointer;
   position: absolute;
   z-index: 1;
   top: 50%;
   transform: translateY(-50%);
+  transition: all 0.2s ease;
+}
+
+.btn-leftArrow:hover,
+.btn-rightArrow:hover {
+  border-color: #bae6fd;
+  color: #0284c7;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
 }
 
 .btn-leftArrow { left: -12px; }

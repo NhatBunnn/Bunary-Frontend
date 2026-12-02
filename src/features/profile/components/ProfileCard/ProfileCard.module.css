@@ -1,22 +1,21 @@
-/* Local styling for Profile Card */
-/* Local styling for Profile Card - Discord Light Style */
+/* Local styling for Profile Card - Bunary Clean Light Style */
 .profileCard {
   background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   text-align: left;
-  border: 1px solid #e3e5e8;
+  border: 1px solid #eef0f4;
   position: relative;
   overflow: hidden;
   width: 100%;
-  max-width: 340px;
-  color: #313338;
+  max-width: 296px;
+  color: #0f172a;
   font-family: var(--font-family);
 }
 
 .banner-wrapper {
-  height: 112px;
-  background-color: #5865f2;
+  height: 76px;
+  background: linear-gradient(135deg, #4facfe 0%, #38bdf8 55%, #60a5fa 100%);
   overflow: hidden;
 }
 
@@ -34,7 +33,7 @@
 }
 
 .card-content {
-  padding: 0 16px 16px;
+  padding: 0 14px 14px;
   position: relative;
   background-color: #ffffff;
 }
@@ -50,16 +49,16 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px;
-  margin-bottom: 10px;
-  background-color: #f2f3f5;
-  border: 1px solid #e3e5e8;
-  border-radius: 8px;
+  padding: 3px 6px;
+  margin-bottom: 6px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
 }
 
 .badge-thumb {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
@@ -73,28 +72,28 @@
 }
 
 .badge-img {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
 }
 
 .avatar-wrapper {
   position: relative;
-  width: 100px;
-  height: 100px;
-  margin-top: -65px; /* Deeper overlap into banner */
-  margin-bottom: 8px;
-  margin-left: 12px;
+  width: 72px;
+  height: 72px;
+  margin-top: -38px;
+  margin-bottom: 6px;
+  margin-left: 4px;
 }
 
 .avatar {
-  width: 92px;
-  height: 92px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   object-fit: cover;
-  border: 6px solid #ffffff; /* Thick white border to clearly overlap banner */
+  border: 4px solid #ffffff;
   background-color: #ffffff;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
   transition: transform 0.2s;
   display: block;
 }
@@ -115,21 +114,22 @@
 }
 
 .info-section {
-  background-color: #f2f3f5;
-  border-radius: 10px;
-  padding: 14px;
-  margin-top: 6px;
+  background-color: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 4px;
 }
 
 .name-wrapper {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .name {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 700;
-  margin: 0 0 3px;
-  color: #060607;
+  margin: 0 0 2px;
+  color: #0f172a;
   line-height: 1.25;
 }
 
@@ -137,9 +137,9 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  font-size: 0.8125rem;
-  color: #4e5058;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: #64748b;
 }
 
 .username {
@@ -189,17 +189,17 @@
 .learning-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .learning-item {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 9px;
+  gap: 6px;
+  padding: 6px 8px;
   background-color: #ffffff;
-  border: 1px solid #e3e5e8;
+  border: 1px solid #e2e8f0;
   border-radius: 8px;
 }
 
@@ -263,34 +263,45 @@
 
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
+}
+
+.actions > * {
+  flex: 1;
+  min-width: 0;
 }
 
 .actions button {
   width: 100%;
-  height: 38px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  font-size: 0.8125rem !important;
   font-weight: 600 !important;
+  padding: 0 10px !important;
 }
 
 .editBtn {
-  background-color: #e3e5e8 !important;
-  color: #313338 !important;
-  border: none !important;
-  font-size: 0.875rem !important;
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: none !important;
 }
 
 .editBtn:hover {
-  background-color: #d1d3d9 !important;
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
 }
 
 .blurpleBtn {
-  background-color: #5865f2 !important;
+  background: linear-gradient(135deg, var(--color-primary, #4facfe), #2d9bf0) !important;
   color: #ffffff !important;
   border: none !important;
+  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.26) !important;
 }
 
 .blurpleBtn:hover {
-  background-color: #4752c4 !important;
+  background: linear-gradient(135deg, #3898ec, #1d88e5) !important;
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.35) !important;
 }

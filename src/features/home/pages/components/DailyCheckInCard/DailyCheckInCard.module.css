@@ -53,9 +53,9 @@
 }
 
 .miniDot.today {
-  background: #eef2ff;
-  color: var(--color-primary, #5865f2);
-  border-color: var(--color-primary, #5865f2);
+  background: #e0f2fe;
+  color: #0284c7;
+  border-color: #7dd3fc;
 }
 
 .miniDot.hasMilestone::after {
@@ -85,16 +85,18 @@
   padding: 7px 14px;
   font-size: 12.5px;
   font-weight: 600;
-  background: var(--color-primary, #5865f2);
+  background: linear-gradient(135deg, var(--color-primary, #4facfe), #2d9bf0);
   color: #ffffff;
+  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.28);
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .checkInBtn:hover:not(:disabled) {
-  opacity: 0.92;
+  opacity: 0.95;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.36);
 }
 
 .checkInBtn:disabled {
