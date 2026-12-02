@@ -1,104 +1,120 @@
-# Bunary - Nền tảng học từ vựng
+# Bunary Frontend – Nền tảng học từ vựng & Cộng đồng học tập
 
-Chào mừng đến với Bunary! Đây là một dự án front-end được xây dựng bằng React.js, với mục tiêu tạo ra một nền tảng giúp người dùng học từ vựng thông qua các bộ thẻ (word sets), flashcards, và các bài kiểm tra trắc nghiệm.
+Giao diện web của **Bunary**, được xây dựng bằng **React 18** và **Vite**, cung cấp trải nghiệm học từ vựng qua flashcard, lộ trình học thích ứng, gamification (điểm danh, nhiệm vụ, bảng xếp hạng, cửa hàng vật phẩm) và kết nối cộng đồng thời gian thực.
 
 ## ✨ Tính năng chính
 
-Dựa trên trang `WordSetPage`, ứng dụng có các tính năng nổi bật sau:
-
-- **Xem chi tiết bộ từ vựng**: Hiển thị danh sách các từ, định nghĩa, phiên âm, và hình ảnh minh họa.
-- **Nhiều chế độ học**:
-  - **Thẻ ghi nhớ (Flashcards)**: Lật thẻ để học từ và nghĩa.
-  - **Trắc nghiệm (Multiple Choice)**: Chọn đáp án đúng.
-  - **Kiểm tra (Test)**: Chế độ kiểm tra kiến thức tổng hợp.
-- **Quản lý bộ từ vựng**:
-  - Người dùng có thể tạo, chỉnh sửa các bộ từ của riêng mình.
-  - Lưu các bộ từ yêu thích vào bộ sưu tập cá nhân.
-- **Tương tác xã hội**:
-  - **Đánh giá và bình luận**: Người dùng có thể xếp hạng (1-5 sao) và để lại nhận xét cho các bộ từ.
-  - Xem thông tin tác giả của bộ từ.
-- **Giao diện người dùng hiện đại**: Thiết kế sạch sẽ, dễ sử dụng với các thành phần tương tác.
+- **Trang chủ & Điểm danh hàng ngày (`home`, `quest`)**:
+  - Thẻ điểm danh hàng ngày (**Daily Check-in**), theo dõi chuỗi ngày học (Streak) và hoàn thành nhiệm vụ (**Quests**) nhận thưởng.
+- **Học từ vựng & Quản lý bộ từ (`wordsets`, `learning`, `collection`)**:
+  - Xem chi tiết bộ từ vựng (từ, định nghĩa, phiên âm, hình ảnh minh họa).
+  - Nhiều chế độ học: **Flashcards**, **Trắc nghiệm**, **Kiểm tra** và **Lộ trình học thích ứng**.
+  - Tạo, chỉnh sửa bộ từ vựng cá nhân; lưu bộ từ yêu thích vào **Bộ sưu tập (`collection`)**.
+  - Đánh giá (1–5 sao) và bình luận cho các bộ từ vựng.
+- **Gamification & Cửa hàng (`leaderboard`, `shop`, `payment`)**:
+  - **Bảng xếp hạng & Giải đấu tuần**: Hệ thống Weekly League, khiên bảo vệ hạng (Rank Shield) và nhận thưởng cuối tuần.
+  - **Cửa hàng (`shop`)**: Mua và trang bị vật phẩm bằng Crystal.
+  - **Thanh toán (`payment`)**: Nạp Crystal và xử lý kết quả thanh toán.
+- **Cộng đồng & Thời gian thực (`bunsnap`, `chat`, `profile`, `user`, `search`)**:
+  - **BunSnap**: Chia sẻ và xem khoảnh khắc học tập cùng bạn bè.
+  - **Chat & Thông báo thời gian thực**: Nhắn tin trực tiếp qua WebSocket (STOMP + SockJS).
+  - **Tìm kiếm**: Thanh tìm kiếm nhanh dạng dropdown trên Header và trang kết quả tìm kiếm.
+  - **Hồ sơ & Cài đặt (`profile`, `setting`)**: Thống kê học tập (biểu đồ Chart.js), huy hiệu, tùy chỉnh giao diện (Light/Dark theme) và đa ngôn ngữ (`i18next`).
+- **Xác thực & Quản trị (`auth`, `admin`)**:
+  - Đăng nhập, đăng ký, phân quyền route (`PrivateRoute`, `GuestRoute`, `RoleRoute`).
+  - **Admin Dashboard**: Giao diện quản trị với `AdminLayout` để quản lý người dùng và vận hành hệ thống.
 
 ## 🚀 Công nghệ sử dụng
 
-Dự án được xây dựng với các công nghệ và thư viện hiện đại:
+- **Core**: React 18 (`^18.2.0`), Vite (`^6.2.0`)
+- **Routing**: React Router DOM (`^7.6.3`)
+- **HTTP & Realtime**: Axios, STOMP (`@stomp/stompjs`, `stompjs`), SockJS (`sockjs-client`)
+- **UI & Styling**: Bootstrap 5, Sass, CSS Modules (`.module.css`), `classnames`
+- **Biểu đồ & Đa ngôn ngữ**: Chart.js (`^4.5.1`), `i18next` & `react-i18next`
+- **Icons**: Font Awesome, Lucide React
 
-- **Framework**: React.js
-- **Ngôn ngữ**: JavaScript (JSX)
-- **Quản lý trạng thái & Dữ liệu**:
-  - React Hooks (`useState`, `useEffect`, `useContext`).
-  - Custom Hooks (ví dụ: `useWordSetPage`) để tách biệt logic.
-  - React Context API (ví dụ: `UserProvider`) để quản lý thông tin người dùng.
-- **Routing**: React Router DOM
-- **Styling**:
-  - CSS Modules (`.module.css`) để đóng gói style cho component.
-  - Thư viện `classnames` để quản lý class động.
-- **Icons**:
-  - Font Awesome
-  - Lucide React
-- **Cấu trúc dự án**:
-  - Tổ chức theo component (`src/components`).
-  - Tổ chức theo tính năng (`src/features`).
-  - Tổ chức theo trang (`src/pages`).
+## 📂 Cấu trúc thư mục
 
-## 📂 Cấu trúc thư mục (dự kiến)
+Dự án được tổ chức theo **Feature-based Architecture**:
 
-```
+```text
 src/
-├── assets/
-├── components/       # Các component UI tái sử dụng (Button, Dialog, Loading...)
-├── context/          # React Context providers (UserProvider...)
-├── features/         # Các module tính năng lớn (collection, authentication...)
-├── hooks/            # Custom hooks chung
-├── pages/            # Các component tương ứng với mỗi trang (WordSetPage...)
-├── services/         # Logic gọi API
-├── styles/           # Styles chung, biến CSS
-├── utils/            # Các hàm tiện ích (getThumbnailUrl...)
-├── App.js
-├── index.js
-└── ...
+├── api/              # Cấu hình Axios client và interceptors
+├── assets/           # Hình ảnh, fonts, media tĩnh
+├── components/       # Các UI component dùng chung (Button, Dialog, Loading...)
+├── config/           # Cấu hình ứng dụng
+├── context/          # React Context providers (AuthProvider, UserProvider, WebSocketProvider, ThemeContext, UIContext...)
+├── features/         # Các module tính năng độc lập
+│   ├── admin/
+│   ├── auth/
+│   ├── bunsnap/
+│   ├── chat/
+│   ├── collection/
+│   ├── home/
+│   ├── leaderboard/
+│   ├── learning/
+│   ├── payment/
+│   ├── profile/
+│   ├── quest/
+│   ├── search/
+│   ├── setting/
+│   ├── shop/
+│   ├── user/
+│   └── wordsets/
+├── hooks/            # Custom hooks dùng chung
+├── i18n/             # Cấu hình và file dịch đa ngôn ngữ
+├── layouts/          # Các layout (DefaultLayout, AdminLayout, ProfileLayout, LeaningLayout, HeaderOnly)
+├── pages/            # Các trang fallback / chung
+├── routes/           # Định nghĩa route và route guards (PrivateRoute, GuestRoute, RoleRoute)
+├── service/          # Các service hỗ trợ
+├── styles/           # Global styles, biến CSS/SCSS
+└── utils/            # Các hàm tiện ích
 ```
 
 ## 🏁 Bắt đầu
 
-Để chạy dự án này trên máy cục bộ của bạn, hãy làm theo các bước sau.
-
 ### Yêu cầu
 
-- Node.js (phiên bản 16.x trở lên)
-- npm hoặc yarn
+- **Node.js** (phiên bản 18.x trở lên khuyến nghị cho Vite 6)
+- **npm** hoặc **yarn**
 
-### Cài đặt
+### Cài đặt và Chạy dự án
 
-1.  **Clone repository về máy:**
+1. **Clone repository:**
 
-    ```bash
-    git clone <your-repository-url>
-    cd Bunary-reactjs
-    ```
+   ```bash
+   git clone <your-repository-url>
+   cd Bunary-Frontend
+   ```
 
-2.  **Cài đặt các dependencies:**
+2. **Cài đặt dependencies:**
 
-    Sử dụng npm:
+   ```bash
+   npm install
+   ```
 
-    ```bash
-    npm install
-    ```
+3. **Chạy môi trường development:**
 
-    Hoặc sử dụng yarn:
+   ```bash
+   npm run dev
+   # hoặc
+   npm start
+   ```
 
-    ```bash
-    yarn install
-    ```
+   Ứng dụng sẽ chạy tại `http://localhost:3000`.
 
-3.  **Chạy dự án:**
+4. **Build cho production:**
 
-    ```bash
-    npm start
-    ```
+   ```bash
+   npm run build
+   ```
 
-    Ứng dụng sẽ tự động mở trên trình duyệt tại địa chỉ `http://localhost:3000`.
+5. **Hoặc chạy bằng Docker (Development):**
+
+   ```bash
+   docker-compose -f docker-compose.dev.yml up --build
+   ```
 
 ## 🤝 Đóng góp
 
-Chúng tôi luôn chào đón các đóng góp! Nếu bạn muốn cải thiện dự án, vui lòng tạo một Pull Request.
+Mọi đóng góp đều được hoan nghênh! Hãy tạo Pull Request nếu bạn muốn cải thiện hoặc bổ sung tính năng cho dự án.
