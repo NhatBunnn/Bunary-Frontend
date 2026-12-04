@@ -44,6 +44,13 @@ import BunSnap from "@/features/bunsnap/pages/BunSnap";
 import CommunityPage from "@/features/community/pages/CommunityPage";
 
 const publicRoutes = [
+  // FallBack
+  { path: "/*", Page: NotFound },
+  { path: "/404", Page: NotFound },
+  { path: "/403", Page: Forbidden },
+];
+
+const privateRoutes = [
   // Homepage
   { path: "/", Page: Homepage, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
@@ -69,13 +76,6 @@ const publicRoutes = [
   { path: "/community", Page: CommunityPage, Layout: DefaultLayout },
   { path: "/payment-result", Page: PaymentResult, Layout: DefaultLayout },
 
-  // FallBack
-  { path: "/*", Page: NotFound },
-  { path: "/404", Page: NotFound },
-  { path: "/403", Page: Forbidden },
-];
-
-const privateRoutes = [
   { path: "/createwordset", Page: CreateWordSet, Layout: DefaultLayout },
   { path: "/stats", Page: stats, Layout: DefaultLayout },
   { path: "/quests", Page: Quests, Layout: DefaultLayout },

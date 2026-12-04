@@ -175,13 +175,17 @@ function useFlashCard() {
         sm2Stats.easyCount;
 
       return {
+        failed: false,
         sm2Stats: totalReviewed > 0 ? sm2Stats : null,
         totalWords: words.length,
         totalReviewed,
       };
     } catch (e) {
-      showNotification(te(e.errorCode) || e.message, "error");
+      const errorMessage = e?.message || te(e?.errorCode) || "Có lỗi xảy ra";
+      showNotification(errorMessage, "error");
       return {
+        failed: true,
+        errorMessage,
         sm2Stats: null,
         totalWords: words.length,
       };

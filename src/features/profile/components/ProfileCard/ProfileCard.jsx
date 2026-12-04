@@ -20,6 +20,7 @@ import { OptionsMenuWrapper } from "@/components/index";
 import ProfileEditModal from "@/features/profile/components/ProfileEditModal/ProfileEditModal";
 import UserAvatar from "@/components/UserAvatar/UserAvatar";
 import { useUser } from "@/context/UserProvider/UserProvider";
+import { useWebsocket } from "@/context/WebSocketProvider/WebSocketProvider";
 import {
   BANNER_STYLES,
   EFFECT_STYLES,
@@ -45,6 +46,8 @@ function ProfileCard({
   } = useProfileCard();
 
   const { user: currentUser } = useUser() || {};
+  const { isUserOnline } = useWebsocket() || {};
+  const isOnline = Boolean(isUserOnline?.(user?.id));
   const [openOptionsMenu, setOpenOptionsMenu] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [localCosmetics, setLocalCosmetics] = useState(() => loadEquippedCosmetics());
@@ -105,7 +108,7 @@ function ProfileCard({
                 alt="Avatar"
                 frame={activeFrame}
                 size={72}
-                status="online"
+                status={isOnline ? "online" : undefined}
                 imgClassName={c("avatar")}
               />
             </Link>

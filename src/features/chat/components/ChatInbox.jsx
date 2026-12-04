@@ -3,7 +3,8 @@ import { MessageCircle, Plus, Search, Users } from "lucide-react";
 import { useChatMessage } from "@context/WebSocketProvider/ChatMessageProvider";
 import { useChatWindow } from "@context/ChatWindowProvider";
 import { useUser } from "@context/UserProvider/UserProvider";
-import { Image, Images } from "@assets/images";
+import { useWebsocket } from "@context/WebSocketProvider/WebSocketProvider";
+import UserAvatar from "@components/UserAvatar/UserAvatar";
 import CreateGroupModal from "./CreateGroupModal/CreateGroupModal";
 import styles from "./ChatInbox.module.css";
 import classNames from "classnames/bind";
@@ -26,6 +27,7 @@ function ChatInbox() {
   const { conversations, totalUnreadCount, createGroupConversation } = useChatMessage();
   const { openChatWindow } = useChatWindow();
   const { user: currentUser } = useUser();
+  const { isUserOnline } = useWebsocket() || {};
 
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -59,6 +61,7 @@ function ChatInbox() {
     return {
       title: other?.fullName || other?.username || "Người dùng",
       avatar: other?.avatar,
+      otherUserId: other?.id,
       isGroup: false,
       memberCount: 2,
     };
@@ -184,11 +187,11 @@ function ChatInbox() {
                           <Users size={18} />
                         </div>
                       ) : (
-                        <Image
+                        <UserAvatar
                           src={meta.avatar}
-                          fallback={Images.avatar}
-                          size="44px"
-                          isCircled={true}
+                          alt={meta.title}
+                          size={44}
+                          status={isUserOnline?.(meta.otherUserId) ? "online" : undefined}
                         />
                       )}
                     </div>

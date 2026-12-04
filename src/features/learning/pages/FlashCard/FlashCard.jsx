@@ -72,6 +72,9 @@ function FlashCard() {
   const handleSlideNext = useCallback(async () => {
     if (currentCard + 1 >= words.length) {
       const result = await handleRecordStudy();
+      if (result?.failed) {
+        return;
+      }
       setStudyResult(result);
       setCurrentCard(words.length);
     } else {

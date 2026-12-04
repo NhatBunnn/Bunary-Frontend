@@ -61,16 +61,17 @@ function VerifyEmail() {
       await fetcher({
         url: "/api/v1/auth/verify-email",
         method: "POST",
+        credentials: true,
         data: {
           email,
           otp: code,
         },
       });
 
-      navigate(`/login`);
-      showNotification("Xác thực thành công! Vui lòng đăng nhập", "success");
+      showNotification("Xác thực thành công!", "success");
+      window.location.href = "/";
     } catch (e) {
-      showNotification(te(e.errorCode), "error");
+      showNotification(te(e.errorCode) || e.message, "error");
       setLoading(false);
     } finally {
       setLoading(false);

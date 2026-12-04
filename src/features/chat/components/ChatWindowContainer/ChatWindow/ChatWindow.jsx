@@ -12,7 +12,9 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import MessageItem from "./component/MessageItem";
-import { Image, Images } from "@/assets/images";
+import { Images } from "@/assets/images";
+import UserAvatar from "@/components/UserAvatar/UserAvatar";
+import { useWebsocket } from "@/context/WebSocketProvider/WebSocketProvider";
 import CreateGroupModal from "../../CreateGroupModal/CreateGroupModal";
 
 const c = classNames.bind(styles);
@@ -39,6 +41,7 @@ function ChatWindow({
   const chatBodyRef = useRef(null);
   const prevLastMsgIdRef = useRef(null);
 
+  const { isUserOnline } = useWebsocket() || {};
   const isGroup = conversation?.type === "GROUP";
   const messages = convMessages?.items || [];
   const hasMore = convMessages?.hasMore ?? false;
@@ -53,15 +56,19 @@ function ChatWindow({
     );
   }, [isGroup, conversation, sender?.id]);
 
+  const isOtherOnline = Boolean(!isGroup && isUserOnline?.(otherParticipant?.id));
+
   const title = isGroup
     ? conversation?.name || "Nhóm chat"
     : otherParticipant?.fullName || "Người dùng";
 
   const subtitle = isGroup
     ? `${conversation?.participants?.length || 0} thành viên`
-    : otherParticipant?.username
-      ? `@${otherParticipant.username}`
-      : "Tin nhắn trực tiếp";
+    : isOtherOnline
+      ? "Đang hoạt động"
+      : otherParticipant?.username
+        ? `@${otherParticipant.username}`
+        : "Tin nhắn trực tiếp";
 
   // Fetch initial messages when conversation changes
   useEffect(() => {
@@ -122,11 +129,11 @@ function ChatWindow({
             <FontAwesomeIcon icon={faUsers} />
           </div>
         ) : (
-          <Image
-            src={otherParticipant?.avatar}
-            fallback={Images.avatar}
-            size="38px"
-            isCircled={true}
+          <UserAvatar
+            src={otherParticipant?.avatar || Images.avatar}
+            alt={title}
+            size={38}
+            status={isOtherOnline ? "online" : undefined}
             className={c("headerAvatar")}
           />
         )}

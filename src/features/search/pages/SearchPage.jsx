@@ -14,6 +14,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import TitleSection from "@/components/TitleSection";
 import UserAvatar from "@/components/UserAvatar/UserAvatar";
+import { useWebsocket } from "@/context/WebSocketProvider/WebSocketProvider";
 import { WordSet } from "@/features/wordsets/components";
 import { Images } from "@/assets/images";
 import { bindClass } from "@/utils/classnames";
@@ -388,6 +389,7 @@ function SearchPage() {
 }
 
 function UserResultCard({ user }) {
+  const { isUserOnline } = useWebsocket() || {};
   const target = user?.username ? `/@${user.username}` : null;
 
   const cardInner = (
@@ -396,6 +398,7 @@ function UserResultCard({ user }) {
         src={user?.avatar || Images.avatar}
         alt={user?.fullName}
         size={52}
+        status={isUserOnline?.(user?.id) ? "online" : undefined}
       />
       <div className={c("userInfo")}>
         <div className={c("userName")}>{user?.fullName || "Người dùng"}</div>
