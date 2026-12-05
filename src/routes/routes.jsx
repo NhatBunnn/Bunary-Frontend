@@ -42,6 +42,8 @@ import Shop from "@/features/shop/pages/Shop";
 import Leaderboard from "@/features/leaderboard/pages/Leaderboard";
 import BunSnap from "@/features/bunsnap/pages/BunSnap";
 import CommunityPage from "@/features/community/pages/CommunityPage";
+import YtLessonList from "@/features/ytLessons/pages/YtLessonList/YtLessonList";
+import YtLessonDetail from "@/features/ytLessons/pages/YtLessonDetail/YtLessonDetail";
 
 const publicRoutes = [
   // FallBack
@@ -73,6 +75,8 @@ const privateRoutes = [
   { path: "/shop", Page: Shop, Layout: DefaultLayout },
   { path: "/leaderboard", Page: Leaderboard, Layout: DefaultLayout },
   { path: "/bunsnap", Page: BunSnap, Layout: DefaultLayout },
+  { path: "/yt-lessons", Page: YtLessonList, Layout: DefaultLayout },
+  { path: "/yt-lessons/:id", Page: YtLessonDetail },
   { path: "/community", Page: CommunityPage, Layout: DefaultLayout },
   { path: "/payment-result", Page: PaymentResult, Layout: DefaultLayout },
 

@@ -11,6 +11,7 @@ import {
   Target,
   ShoppingBag,
   Camera,
+  Youtube,
 } from "lucide-react";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
@@ -28,6 +29,7 @@ function MenuSidebar({ collapsed, className, onClose }) {
     { icon: Home, label: "Trang chủ", to: "/" },
     { icon: Users, label: "Cộng đồng", to: "/community" },
     { icon: Camera, label: "BunSnap", to: "/bunsnap" },
+    { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
     { icon: BarChart, label: "Thống kê", to: "/stats" },
     { icon: Target, label: "Nhiệm vụ", to: "/quests" },
     // { hr: true },
