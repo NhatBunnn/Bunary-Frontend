@@ -18,6 +18,7 @@ import {
 import { useEffect, useState } from "react";
 import { OptionsMenuWrapper } from "@/components/index";
 import ProfileEditModal from "@/features/profile/components/ProfileEditModal/ProfileEditModal";
+import CapybaraHabitat from "@/features/profile/components/CapybaraHabitat/CapybaraHabitat";
 import UserAvatar from "@/components/UserAvatar/UserAvatar";
 import { useUser } from "@/context/UserProvider/UserProvider";
 import { useWebsocket } from "@/context/WebSocketProvider/WebSocketProvider";
@@ -138,153 +139,150 @@ function ProfileCard({
           </div>
         </div>
 
-        <div className={c("info-section")}>
-          <div className={c("name-wrapper")}>
-            <h2
-              className={c("name")}
-              style={
-                activeNameplateKey && NAMEPLATE_COLORS[activeNameplateKey]
-                  ? { color: NAMEPLATE_COLORS[activeNameplateKey] }
-                  : undefined
-              }
-            >
-              {user?.fullName || "Bunary User"}
-            </h2>
-            <div className={c("meta-line")}>
-              <span className={c("username")}>@{user?.username}</span>
-              <span className={c("dot")}>•</span>
-              <span className={c("member-since")}>
-                <Calendar size={12} />
-                {user?.createdAt
-                  ? new Date(user.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "Dec 2025"}
+        <div className={c("name-wrapper")}>
+          <h2
+            className={c("name")}
+            style={
+              activeNameplateKey && NAMEPLATE_COLORS[activeNameplateKey]
+                ? { color: NAMEPLATE_COLORS[activeNameplateKey] }
+                : undefined
+            }
+          >
+            {user?.fullName || "Bunary User"}
+          </h2>
+          <div className={c("meta-line")}>
+            <span className={c("username")}>@{user?.username}</span>
+            <span className={c("dot")}>•</span>
+            <span className={c("member-since")}>
+              <Calendar size={12} />
+              {user?.createdAt
+                ? new Date(user.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "Dec 2025"}
+            </span>
+          </div>
+        </div>
+
+        <div className={c("divider")} />
+
+        <p className={c("bio")}>{bioText || "Chưa có giới thiệu."}</p>
+
+        <CapybaraHabitat user={user} />
+
+        <div className={c("learning-stats")}>
+          <div className={c("learning-item")}>
+            <Flame size={15} className={c("icon-streak")} />
+            <div className={c("learning-text")}>
+              <span className={c("learning-value")}>{user?.streak ?? 0}d</span>
+              <span className={c("learning-label")}>Streak</span>
+            </div>
+          </div>
+          <div className={c("learning-item")}>
+            <BookOpen size={15} className={c("icon-words")} />
+            <div className={c("learning-text")}>
+              <span className={c("learning-value")}>
+                {user?.learnedWordsCount ?? user?.learnedWordSetsCount ?? 0}
               </span>
+              <span className={c("learning-label")}>Learned</span>
             </div>
           </div>
-
-          <div className={c("divider")} />
-
-          <div className={c("section-block")}>
-            <div className={c("section-title")}>About Me</div>
-            <p className={c("bio")}>{bioText || "Chưa có giới thiệu."}</p>
-          </div>
-
-          <div className={c("learning-stats")}>
-            <div className={c("learning-item")}>
-              <Flame size={15} className={c("icon-streak")} />
-              <div className={c("learning-text")}>
-                <span className={c("learning-value")}>{user?.streak ?? 0}d</span>
-                <span className={c("learning-label")}>Streak</span>
-              </div>
-            </div>
-            <div className={c("learning-item")}>
-              <BookOpen size={15} className={c("icon-words")} />
-              <div className={c("learning-text")}>
-                <span className={c("learning-value")}>
-                  {user?.learnedWordsCount ?? user?.learnedWordSetsCount ?? 0}
-                </span>
-                <span className={c("learning-label")}>Learned</span>
-              </div>
-            </div>
-            <div className={c("learning-item")}>
-              <Zap size={15} className={c("icon-xp")} />
-              <div className={c("learning-text")}>
-                <span className={c("learning-value")}>{user?.point ?? user?.xp ?? 0}</span>
-                <span className={c("learning-label")}>XP</span>
-              </div>
+          <div className={c("learning-item")}>
+            <Zap size={15} className={c("icon-xp")} />
+            <div className={c("learning-text")}>
+              <span className={c("learning-value")}>{user?.point ?? user?.xp ?? 0}</span>
+              <span className={c("learning-label")}>XP</span>
             </div>
           </div>
+        </div>
 
-          <div className={c("social-stats")}>
-            <div className={c("social-item")}>
-              <span className={c("social-value")}>{user?.postsCount || 0}</span>
-              <span className={c("social-label")}>Posts</span>
-            </div>
-            <div className={c("social-item")}>
-              <span className={c("social-value")}>{user?.followers || 0}</span>
-              <span className={c("social-label")}>Followers</span>
-            </div>
-            <div className={c("social-item")}>
-              <span className={c("social-value")}>{user?.following || 0}</span>
-              <span className={c("social-label")}>Following</span>
-            </div>
+        <div className={c("social-stats")}>
+          <div className={c("social-item")}>
+            <span className={c("social-value")}>{user?.postsCount || 0}</span>
+            <span className={c("social-label")}>Posts</span>
           </div>
+          <div className={c("social-item")}>
+            <span className={c("social-value")}>{user?.followers || 0}</span>
+            <span className={c("social-label")}>Followers</span>
+          </div>
+          <div className={c("social-item")}>
+            <span className={c("social-value")}>{user?.following || 0}</span>
+            <span className={c("social-label")}>Following</span>
+          </div>
+        </div>
 
-          <div className={c("actions")}>
-            {isCurrentUser && (
-              <Button
-                label="Edit Profile"
-                className={c("editBtn")}
-                onClick={() => setIsEditModalOpen(true)}
-              />
-            )}
-            {!isCurrentUser && friendStatus === "NONE" && (
-              <Button
-                primary
-                className={c("blurpleBtn")}
-                label="Add Friend"
-                onClick={() => sendFriendRequest(user.id, setFriendStatus)}
-              />
-            )}
-            {!isCurrentUser && friendStatus === "PENDING_RECEIVED" && (
+        <div className={c("actions")}>
+          {isCurrentUser && (
+            <Button
+              label="Edit Profile"
+              className={c("editBtn")}
+              onClick={() => setIsEditModalOpen(true)}
+            />
+          )}
+          {!isCurrentUser && friendStatus === "NONE" && (
+            <Button
+              primary
+              className={c("blurpleBtn")}
+              label="Add Friend"
+              onClick={() => sendFriendRequest(user.id, setFriendStatus)}
+            />
+          )}
+          {!isCurrentUser && friendStatus === "PENDING_RECEIVED" && (
+            <Button
+              primary
+              className={c("blurpleBtn")}
+              label="Accept Request"
+              onClick={() => acceptFriendRequest(user.id, setFriendStatus)}
+            />
+          )}
+          {!isCurrentUser && friendStatus === "PENDING_SENT" && (
+            <Button
+              primary
+              className={c("blurpleBtn")}
+              label="Cancel Request"
+              onClick={() => unsendFriendRequest(user.id, setFriendStatus)}
+            />
+          )}
+          {!isCurrentUser && friendStatus === "ACCEPTED" && (
+            <div style={{ position: "relative" }}>
               <Button
                 primary
                 className={c("blurpleBtn")}
-                label="Accept Request"
-                onClick={() => acceptFriendRequest(user.id, setFriendStatus)}
+                label="Friends"
+                icon={<UserCheck size={16} />}
+                onClick={() => setOpenOptionsMenu((prev) => !prev)}
               />
-            )}
-            {!isCurrentUser && friendStatus === "PENDING_SENT" && (
-              <Button
-                primary
-                className={c("blurpleBtn")}
-                label="Cancel Request"
-                onClick={() => unsendFriendRequest(user.id, setFriendStatus)}
-              />
-            )}
-            {!isCurrentUser && friendStatus === "ACCEPTED" && (
-              <div style={{ position: "relative" }}>
-                <Button
-                  primary
-                  className={c("blurpleBtn")}
-                  label="Friends"
-                  icon={<UserCheck size={16} />}
-                  onClick={() => setOpenOptionsMenu((prev) => !prev)}
-                />
-                {openOptionsMenu && (
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "120%",
-                      left: "50%",
-                      transform: "translateX(-50%)",
-                      zIndex: 9999,
-                      width: "max-content",
-                      minWidth: "160px",
-                    }}
-                  >
-                    <OptionsMenuWrapper className="text-start">
-                      <Button
-                        label="Unfriend"
-                        icon={<UserX size={16} />}
-                        variant="menu"
-                        className="text-danger"
-                        onClick={() => removeFriend(user.id, setFriendStatus)}
-                      />
-                      <Button
-                        label="Follow"
-                        icon={<Eye size={16} />}
-                        variant="menu"
-                      />
-                    </OptionsMenuWrapper>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+              {openOptionsMenu && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "120%",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    zIndex: 9999,
+                    width: "max-content",
+                    minWidth: "160px",
+                  }}
+                >
+                  <OptionsMenuWrapper className="text-start">
+                    <Button
+                      label="Unfriend"
+                      icon={<UserX size={16} />}
+                      variant="menu"
+                      className="text-danger"
+                      onClick={() => removeFriend(user.id, setFriendStatus)}
+                    />
+                    <Button
+                      label="Follow"
+                      icon={<Eye size={16} />}
+                      variant="menu"
+                    />
+                  </OptionsMenuWrapper>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

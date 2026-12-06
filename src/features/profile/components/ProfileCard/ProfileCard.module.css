@@ -1,14 +1,14 @@
 /* Local styling for Profile Card - Bunary Clean Light Style */
 .profileCard {
   background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
   text-align: left;
-  border: 1px solid #eef0f4;
+  border: 1px solid #e8ecf2;
   position: relative;
   overflow: hidden;
   width: 100%;
-  max-width: 296px;
+  max-width: 390px;
   color: #0f172a;
   font-family: var(--font-family);
 }
@@ -33,7 +33,7 @@
 }
 
 .card-content {
-  padding: 0 14px 14px;
+  padding: 0 18px 18px;
   position: relative;
   background-color: #ffffff;
 }
@@ -113,15 +113,8 @@
   border: 6px solid #ffffff;
 }
 
-.info-section {
-  background-color: #f8fafc;
-  border: 1px solid #f1f5f9;
-  border-radius: 12px;
-  padding: 12px;
-  margin-top: 4px;
-}
-
 .name-wrapper {
+  margin-top: 2px;
   margin-bottom: 8px;
 }
 
@@ -161,27 +154,14 @@
 
 .divider {
   height: 1px;
-  background-color: #e3e5e8;
-  margin: 10px 0;
-}
-
-.section-block {
-  margin-bottom: 12px;
-}
-
-.section-title {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #5c5e66;
-  margin-bottom: 5px;
+  background-color: #eef2f6;
+  margin: 12px 0;
 }
 
 .bio {
   font-size: 0.85rem;
-  color: #313338;
-  margin: 0;
+  color: #334155;
+  margin: 0 0 12px;
   line-height: 1.45;
   word-wrap: break-word;
 }
@@ -189,18 +169,18 @@
 .learning-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin: 12px 0 10px;
 }
 
 .learning-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background-color: #ffffff;
+  gap: 7px;
+  padding: 8px 10px;
+  background-color: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .icon-streak {
@@ -239,9 +219,10 @@
 .social-stats {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   padding-top: 2px;
-  margin-bottom: 4px;
+  margin-top: 6px;
+  margin-bottom: 0;
 }
 
 .social-item {
