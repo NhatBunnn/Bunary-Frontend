@@ -5,6 +5,7 @@ export const SHOP_CATEGORIES = [
   { id: "PROFILE_EFFECT", label: "Hiệu ứng" },
   { id: "NAMEPLATE", label: "Thẻ tên" },
   { id: "POWERUP", label: "Học tập" },
+  { id: "PET_FOOD", label: "Thức ăn Pet" },
 ];
 
 export const CURRENCY_FILTERS = [

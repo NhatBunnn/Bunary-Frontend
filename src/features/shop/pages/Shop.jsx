@@ -46,6 +46,7 @@ const CAT_LABELS = {
   PROFILE_EFFECT: "Hiệu ứng",
   NAMEPLATE: "Thẻ tên",
   POWERUP: "Học tập",
+  PET_FOOD: "Thức ăn Pet",
 };
 
 function normalizeItem(raw) {
@@ -356,6 +357,21 @@ function Shop() {
         </div>
       );
     }
+    if (item.category === "PET_FOOD") {
+      const foodEmoji =
+        item.assetKey === "grass"
+          ? "🌿"
+          : item.assetKey === "watermelon"
+            ? "🍉"
+            : "🍊";
+      return (
+        <div className={c("powerupThumb")} style={{ fontSize: "28px" }}>
+          <span role="img" aria-label={item.name}>
+            {foodEmoji}
+          </span>
+        </div>
+      );
+    }
     return (
       <div className={c("powerupThumb")}>
         {item.powerupIcon === "shield" ? (
@@ -525,7 +541,19 @@ function Shop() {
                         </span>
 
                         {item.owned ? (
-                          item.consumable ? (
+                          item.category === "PET_FOOD" ? (
+                            <button
+                              type="button"
+                              className={c("cardBtn", "btnPrimary")}
+                              disabled={submitting}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleBuy(item);
+                              }}
+                            >
+                              Mua thêm
+                            </button>
+                          ) : item.consumable ? (
                             <button
                               type="button"
                               className={c("cardBtn", "btnSecondary")}
@@ -721,7 +749,16 @@ function Shop() {
                 </div>
 
                 {selectedItem.owned ? (
-                  selectedItem.consumable ? (
+                  selectedItem.category === "PET_FOOD" ? (
+                    <button
+                      type="button"
+                      className={c("modalActionBtn")}
+                      disabled={submitting}
+                      onClick={() => handleBuy(selectedItem)}
+                    >
+                      {submitting ? "Đang xử lý..." : "Mua thêm"}
+                    </button>
+                  ) : selectedItem.consumable ? (
                     <button
                       type="button"
                       className={c("modalActionBtn")}

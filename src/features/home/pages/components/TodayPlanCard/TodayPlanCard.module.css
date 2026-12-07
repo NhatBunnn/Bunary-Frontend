@@ -1,0 +1,138 @@
+.todayPlanCard {
+  margin-top: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--color-primary-light, #eef2ff);
+  color: var(--color-primary, #4f46e5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.25;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.planLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-primary, #4f46e5);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.planLink:hover {
+  background: var(--color-primary-light, #eef2ff);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary, #4f46e5);
+  transition: width 0.25s ease;
+}
+
+.chipList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #1f2937;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.chip:hover {
+  background: #ffffff;
+  border-color: #d1d5db;
+}
+
+.chip.done {
+  background: #f8fafc;
+  color: #9ca3af;
+}
+
+.chip.done .chipLabel {
+  text-decoration: line-through;
+}
+
+.checkDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.checkDot.checked {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.chipTime {
+  font-size: 11px;
+  color: #9ca3af;
+}

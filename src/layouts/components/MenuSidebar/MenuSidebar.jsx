@@ -4,7 +4,7 @@ import {
   Users,
   Sparkles,
   X,
-  Hash,
+  PlusSquare,
   Library,
   BarChart,
   Trophy,
@@ -12,38 +12,48 @@ import {
   ShoppingBag,
   Camera,
   Youtube,
+  CalendarCheck,
 } from "lucide-react";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
-import { useUser } from "@context/UserProvider/UserProvider";
 
 const c = classNames.bind(styles);
 
+const MENU_GROUPS = [
+  {
+    title: "Học tập",
+    items: [
+      { icon: Home, label: "Trang chủ", to: "/" },
+      { icon: CalendarCheck, label: "Lịch học", to: "/study-plan" },
+      { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
+      { icon: Library, label: "Bộ sưu tập", to: "/collection" },
+      { icon: PlusSquare, label: "Tạo bộ thẻ", to: "/createwordset" },
+      { icon: Sparkles, label: "Trợ lý AI", badge: "Sắp có" },
+    ],
+  },
+  {
+    title: "Cộng đồng",
+    items: [
+      { icon: Users, label: "Cộng đồng", to: "/community" },
+      { icon: Camera, label: "BunSnap", to: "/bunsnap" },
+    ],
+  },
+  {
+    title: "Tiến độ",
+    items: [
+      { icon: Target, label: "Nhiệm vụ", to: "/quests" },
+      { icon: Trophy, label: "Xếp hạng", to: "/leaderboard" },
+      { icon: BarChart, label: "Thống kê", to: "/stats" },
+    ],
+  },
+  {
+    title: "Cửa hàng",
+    items: [{ icon: ShoppingBag, label: "Cửa hàng", to: "/shop" }],
+  },
+];
+
 function MenuSidebar({ collapsed, className, onClose }) {
   const location = useLocation();
-
-  const { user } = useUser();
-
-  const menuItems = [
-    { hr: true },
-    { icon: Home, label: "Trang chủ", to: "/" },
-    { icon: Users, label: "Cộng đồng", to: "/community" },
-    { icon: Camera, label: "BunSnap", to: "/bunsnap" },
-    { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
-    { icon: BarChart, label: "Thống kê", to: "/stats" },
-    { icon: Target, label: "Nhiệm vụ", to: "/quests" },
-    // { hr: true },
-    // { icon: FileText, label: "Hộp chứa từ" },
-    { icon: Trophy, label: "Xếp hạng", to: "/leaderboard" },
-    { hr: true },
-    // { icon: Clipboard, label: "Ghi chú" },
-    { icon: Hash, label: "Thẻ ghi nhớ", to: "/createwordset" },
-    { icon: Library, label: "Bộ sưu tập", to: "/collection" },
-    { hr: true },
-    // { icon: Gamepad, label: "Trò chơi" },
-    { icon: ShoppingBag, label: "Cửa hàng", to: "/shop" },
-    { icon: Sparkles, label: "ChatGPT" },
-  ];
 
   return (
     <div
@@ -71,39 +81,61 @@ function MenuSidebar({ collapsed, className, onClose }) {
         )}
 
         <div className={c("menuItem-list")}>
-          {menuItems.map((item, index) =>
-            item.hr ? (
-              <hr key={index} />
-            ) : (
-              <Link
-                key={index}
-                to={item.to || "#"}
-                onClick={onClose}
-                className={c(
-                  "menuItem",
-                  "d-flex",
-                  "align-items-center",
-                  "link-no-style",
-                  { active: item.to === location.pathname }
-                )}
-              >
-                <div
-                  className={c("item-content", "d-flex", "align-items-center")}
-                >
-                  <item.icon
-                    size={collapsed ? 22 : 20}
-                    className={c("icon")}
-                    strokeWidth={2}
-                  />
-                  {!collapsed && (
-                    <span className={c("label", "ms-3", "font-medium")}>
-                      {item.label}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            )
-          )}
+          {MENU_GROUPS.map((group, groupIndex) => (
+            <div key={group.title} className={c("menuGroup")}>
+              {groupIndex > 0 && <hr className={c("groupDivider")} />}
+              {!collapsed && (
+                <div className={c("groupLabel")}>{group.title}</div>
+              )}
+
+              {group.items.map((item) => {
+                const isActive = item.to && item.to === location.pathname;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to || "#"}
+                    title={collapsed ? item.label : undefined}
+                    onClick={(e) => {
+                      if (!item.to) e.preventDefault();
+                      onClose?.();
+                    }}
+                    className={c(
+                      "menuItem",
+                      "d-flex",
+                      "align-items-center",
+                      "link-no-style",
+                      { active: isActive, disabledItem: !item.to }
+                    )}
+                  >
+                    <div
+                      className={c(
+                        "item-content",
+                        "d-flex",
+                        "align-items-center",
+                        "justify-content-between"
+                      )}
+                    >
+                      <div className={c("d-flex", "align-items-center")}>
+                        <item.icon
+                          size={collapsed ? 21 : 19}
+                          className={c("icon")}
+                          strokeWidth={1.9}
+                        />
+                        {!collapsed && (
+                          <span className={c("label", "ms-3", "font-medium")}>
+                            {item.label}
+                          </span>
+                        )}
+                      </div>
+                      {!collapsed && item.badge && (
+                        <span className={c("itemBadge")}>{item.badge}</span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
     </div>

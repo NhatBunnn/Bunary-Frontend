@@ -7,7 +7,9 @@
   background-color: var(--color-white);
   position: fixed;
   width: 217px;
-  height: 100%;
+  height: calc(100vh - 63px);
+  overflow-y: auto;
+  padding-top: 12px;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
 }
 
@@ -135,4 +137,40 @@
 
 .menuItem.active .label {
   color: var(--color-primary);
+}
+
+.menuGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.groupDivider {
+  margin: 10px 0 !important;
+  border: none;
+  height: 1px;
+  background-color: #eef0f4 !important;
+  width: 100%;
+}
+
+.groupLabel {
+  padding: 2px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8c95a4;
+  user-select: none;
+}
+
+.itemBadge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: #f3f4f6;
+  color: #6b7280;
+}
+
+.disabledItem .item-content {
+  opacity: 0.72;
 }

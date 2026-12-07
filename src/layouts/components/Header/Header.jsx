@@ -12,6 +12,7 @@ import Loading from "../../../components/Loading/Loading";
 import Notify from "./Notify/Notify";
 import ChatInbox from "@/features/chat/components/ChatInbox";
 import Search from "./Search/Search";
+import LanguageSwitcher from "./LanguageSwitcher/LanguageSwitcher";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import useLogin from "@/features/auth/hooks/useLogin";
 import { useFetcher } from "@api/fetcher";
@@ -101,7 +102,8 @@ function Header({ onMenuClick, onRankingMenu }) {
       <Search />
 
       {/* Actions */}
-      <div className={c("actions")}>
+      <div className={c("actions", "d-flex", "align-items-center", "gap-2")}>
+        <LanguageSwitcher />
         {Object.keys(user).length === 0 && (
           <div className={c("not-logged-in", "d-flex gap-1")}>
             <div className={c("icon")} onClick={loginGoogle}>

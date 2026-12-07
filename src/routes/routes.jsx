@@ -44,6 +44,7 @@ import BunSnap from "@/features/bunsnap/pages/BunSnap";
 import CommunityPage from "@/features/community/pages/CommunityPage";
 import YtLessonList from "@/features/ytLessons/pages/YtLessonList/YtLessonList";
 import YtLessonDetail from "@/features/ytLessons/pages/YtLessonDetail/YtLessonDetail";
+import StudyPlan from "@/features/studyPlan/pages/StudyPlan/StudyPlan";
 
 const publicRoutes = [
   // FallBack
@@ -55,6 +56,7 @@ const publicRoutes = [
 const privateRoutes = [
   // Homepage
   { path: "/", Page: Homepage, Layout: DefaultLayout },
+  { path: "/study-plan", Page: StudyPlan, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
 
