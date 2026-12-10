@@ -48,6 +48,9 @@ function Notify() {
       case "FRIENDSHIP":
         navigate(`/@${notification.targetId}`);
         break;
+      case "BUN_SNAP":
+        navigate("/bunsnap");
+        break;
       default:
         navigate("/");
     }
