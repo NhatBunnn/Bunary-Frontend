@@ -57,6 +57,7 @@ function buildDefaultCollections() {
               ...(sc.detail.sections || []).flatMap((s) => s.exercises || []),
               ...(sc.detail.finalExercises || []),
             ],
+            canonicalExercises: sc.detail.canonicalExercises || null,
           }));
         } else {
           lessons = [convertSingleLesson(seed, item)];
@@ -109,8 +110,35 @@ export function saveAllCollections(collections) {
   }
 }
 
+export function getSeedCollectionByStt(stt) {
+  return buildDefaultCollections().find((c) => c.stt === stt) || null;
+}
+
 export function getCollectionByStt(stt) {
-  return getAllCollections().find((c) => c.stt === stt) || null;
+  const cached = getAllCollections().find((c) => c.stt === stt) || null;
+  if (!cached) return null;
+
+  const seed = getSeedCollectionByStt(stt);
+  if (!seed) return cached;
+
+  // Merge exercises & canonicalExercises from local seed if cache is empty or outdated
+  const mergedLessons = (cached.lessons || []).map((lesson) => {
+    const seedLesson = (seed.lessons || []).find((s) => s.id === lesson.id);
+    if (!seedLesson) return lesson;
+    const next = { ...lesson };
+    if (seedLesson.canonicalExercises?.length && !lesson.canonicalExercises?.length) {
+      next.canonicalExercises = seedLesson.canonicalExercises;
+    }
+    if (
+      seedLesson.exercises?.length &&
+      seedLesson.exercises.length > (lesson.exercises?.length || 0)
+    ) {
+      next.exercises = seedLesson.exercises;
+    }
+    return next;
+  });
+
+  return { ...cached, lessons: mergedLessons };
 }
 
 export function upsertCollection(collection) {

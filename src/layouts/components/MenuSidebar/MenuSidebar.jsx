@@ -28,9 +28,14 @@ const MENU_GROUPS = [
       { icon: CalendarCheck, label: "Lịch học", to: "/study-plan" },
       { icon: BookOpen, label: "Ngữ pháp", to: "/grammar" },
       { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
+      { icon: Sparkles, label: "Trợ lý AI", badge: "Sắp có" },
+    ],
+  },
+  {
+    title: "Thư viện",
+    items: [
       { icon: Library, label: "Bộ sưu tập", to: "/collection" },
       { icon: PlusSquare, label: "Tạo bộ thẻ", to: "/createwordset" },
-      { icon: Sparkles, label: "Trợ lý AI", badge: "Sắp có" },
     ],
   },
   {

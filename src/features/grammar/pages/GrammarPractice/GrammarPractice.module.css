@@ -1,13 +1,14 @@
 .practicePage {
   width: 100%;
-  max-width: 780px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 24px 12px 56px;
+  padding: 22px 16px 64px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
+/* 1. Compact Top Bar */
 .topBar {
   display: flex;
   align-items: center;
@@ -16,11 +17,18 @@
   flex-wrap: wrap;
 }
 
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
 .backBtn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 6px;
+  padding: 7px 12px;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
   background: #ffffff;
@@ -28,6 +36,8 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .backBtn:hover {
@@ -36,112 +46,320 @@
   color: #111827;
 }
 
-.lessonBadge {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #4b5563;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  padding: 6px 12px;
-  border-radius: 999px;
-}
-
-.headerCard {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  padding: 18px 20px;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+.lessonMeta {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.title {
-  font-size: 20px;
+.lessonStt {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4f46e5;
+  background: #eef2ff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.lessonTitle {
+  margin: 0;
+  font-size: 17px;
   font-weight: 700;
   color: #111827;
-  margin: 0;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sectionTabs {
-  display: flex;
-  flex-wrap: wrap;
+/* Segmented Study Switch */
+.studySwitch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eef0f5;
+  gap: 3px;
+}
+
+.studySwitchBtn {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-}
-
-.sectionTab {
   padding: 6px 12px;
   border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.studySwitchBtn:hover {
+  color: #111827;
+}
+
+.studySwitchActive {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* 2. Single Clean Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modePills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.modePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
   border: 1px solid #e5e7eb;
-  background: #f9fafb;
+  background: #ffffff;
   color: #4b5563;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.sectionTabActive {
+.modePill:hover {
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+
+.modePillActive {
   background: #111827;
   border-color: #111827;
   color: #ffffff;
 }
 
-.progressRow {
+.modePillActive:hover {
+  background: #1f2937;
+  border-color: #1f2937;
+  color: #ffffff;
+}
+
+.modeCount {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.testInfoText {
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.customizeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.customizeBtn:hover,
+.customizeBtnActive {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+/* Collapsible Filter Drawer */
+.filterDrawer {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e0e7ff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.05);
+}
+
+.filterDrawerLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.filterChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterChipActive {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.filterChipLocked {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* 3. Focus Card */
+.focusCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
 }
 
 .progressTrack {
-  flex: 1;
-  height: 7px;
+  width: 100%;
+  height: 5px;
   background: #f1f5f9;
-  border-radius: 999px;
-  overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
   background: #4f46e5;
-  border-radius: 999px;
   transition: width 0.25s ease;
 }
 
-.progressText {
-  font-size: 12.5px;
-  font-weight: 600;
+.focusBody {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.focusMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stepCounter {
+  font-size: 12px;
+  font-weight: 650;
   color: #6b7280;
   font-variant-numeric: tabular-nums;
 }
 
-.questionCard {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  padding: 20px;
+.questionNavStrip {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
+.qDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #6b7280;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+}
+
+.qDotAnswered {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+}
+
+.qDotCurrent {
+  border-color: #4f46e5;
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.testFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.testFooterRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Empty & Summary */
+.emptyCard,
 .summaryCard {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 18px;
-  padding: 32px 24px;
+  padding: 28px 24px;
   text-align: center;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
 }
 
 .summaryIcon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: #ecfdf5;
   color: #059669;
   display: flex;
@@ -150,39 +368,121 @@
 }
 
 .summaryTitle {
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 750;
   color: #111827;
-  margin: 4px 0 0;
+  margin: 2px 0 0;
 }
 
 .summaryScore {
-  font-size: 14px;
+  font-size: 14.5px;
   color: #4b5563;
   margin: 0;
+}
+
+.reviewList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+  text-align: left;
+}
+
+.reviewItem {
+  border-radius: 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.reviewItemOk {
+  border-color: #a7f3d0;
+  background: #f0fdf7;
+}
+
+.reviewItemErr {
+  border-color: #fecdd3;
+  background: #fff5f6;
+}
+
+.reviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reviewBadge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.reviewStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.reviewItemOk .reviewStatus {
+  color: #059669;
+}
+
+.reviewItemErr .reviewStatus {
+  color: #e11d48;
+}
+
+.reviewPrompt {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.reviewExplain {
+  margin: 0;
+  font-size: 12.5px;
+  color: #4b5563;
+  line-height: 1.45;
 }
 
 .summaryActions {
   display: flex;
   gap: 10px;
-  margin-top: 8px;
+  margin-top: 6px;
   flex-wrap: wrap;
   justify-content: center;
 }
 
 .btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 9px 18px;
   border-radius: 10px;
   border: none;
-  background: #111827;
+  background: #4f46e5;
   color: #ffffff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 650;
   cursor: pointer;
 }
 
+.btnPrimary:hover {
+  background: #4338ca;
+}
+
 .btnSecondary {
-  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
   background: #ffffff;
@@ -190,4 +490,27 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.btnSecondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .focusBody {
+    padding: 16px;
+  }
+  .studySwitch {
+    width: 100%;
+  }
+  .studySwitchBtn {
+    flex: 1;
+    justify-content: center;
+  }
 }

@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   Bold,
   BookOpen,
+  Code2,
   Eye,
   Highlighter,
   Image as ImageIcon,
@@ -91,6 +92,14 @@ function GrammarEditorMockup() {
   const [activeSecIdx, setActiveSecIdx] = useState(0);
   const [jsonDraft, setJsonDraft] = useState("");
   const [jsonError, setJsonError] = useState("");
+  const [canonicalExercises, setCanonicalExercises] = useState(
+    () => targetLesson?.canonicalExercises || []
+  );
+  const [enabledModes, setEnabledModes] = useState(
+    () => targetLesson?.enabledModes || ["mcq", "error", "fill", "order"]
+  );
+  const [showCanonicalJson, setShowCanonicalJson] = useState(false);
+  const [canonicalJsonText, setCanonicalJsonText] = useState("");
 
   // Metadata tách biệt hoàn toàn khỏi nội dung tài liệu
   const [meta, setMeta] = useState(() => ({
@@ -140,6 +149,12 @@ function GrammarEditorMockup() {
             },
           ];
     setSections(nextSections);
+    setCanonicalExercises(targetLesson.canonicalExercises || []);
+    setEnabledModes(
+      targetLesson.enabledModes?.length
+        ? targetLesson.enabledModes
+        : ["mcq", "error", "fill", "order"]
+    );
     setActiveSecIdx(0);
     if (editorRef.current && activeMode === "document") {
       editorRef.current.innerHTML = blocksToHtml(nextSections[0]?.items || []);
@@ -391,6 +406,8 @@ function GrammarEditorMockup() {
       }),
       intro: meta.description,
       sections: syncedSections,
+      canonicalExercises,
+      enabledModes,
       contentHtml: null,
     };
     const nextLessons =
@@ -456,24 +473,22 @@ function GrammarEditorMockup() {
         <div className={c("modeTabs")}>
           <button
             type="button"
-            onClick={() => handleSwitchMode("document")}
-            className={c("modeTab", { modeTabActive: activeMode === "document" })}
+            onClick={() =>
+              handleSwitchMode(activeMode === "json" ? "json" : "document")
+            }
+            className={c("modeTab", {
+              modeTabActive:
+                activeMode === "document" || activeMode === "json",
+            })}
           >
             Soạn tài liệu
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSwitchMode("json")}
-            className={c("modeTab", { modeTabActive: activeMode === "json" })}
-          >
-            JSON (sections → blocks)
           </button>
           <button
             type="button"
             onClick={() => handleSwitchMode("exercises")}
             className={c("modeTab", { modeTabActive: activeMode === "exercises" })}
           >
-            Bài tập riêng (4)
+            Bài tập ({canonicalExercises.length})
           </button>
         </div>
 
@@ -765,6 +780,15 @@ function GrammarEditorMockup() {
                 >
                   + Thêm phần
                 </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode("json")}
+                  className="bunary-section-tab"
+                  style={{ marginLeft: "auto", color: "#4f46e5", background: "#eef2ff" }}
+                >
+                  <Code2 size={13} style={{ marginRight: 4, display: "inline" }} />
+                  JSON (sections → blocks)
+                </button>
               </div>
 
               <div
@@ -886,70 +910,286 @@ function GrammarEditorMockup() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
               }}
             >
               <div>
                 <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
-                  Ngân hàng bài tập của bài học
+                  Bộ câu hỏi gốc chuẩn ({canonicalExercises.length} câu)
                 </h2>
                 <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6b7280" }}>
-                  Quản lý tách biệt khỏi nội dung Rich Text để dễ chấm điểm và
-                  lưu tiến độ.
+                  Lưu mảng câu gốc để tự sinh cả 5 chế độ: Hỗn hợp, Trắc nghiệm, Sửa lỗi, Điền từ, Sắp xếp câu.
                 </p>
               </div>
-              <button
-                type="button"
-                className={c("btnPrimary")}
-                onClick={() => notify("Mockup: Thêm câu hỏi mới")}
-              >
-                <Plus size={14} /> Thêm câu hỏi
-              </button>
-            </div>
-
-            <div className={c("exerciseItem")}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
-                Câu 1 • Trắc nghiệm (MCQ)
-              </div>
-              <div style={{ fontWeight: 600 }}>
-                My sister ______ English at a high school.
-              </div>
-              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
-                Đáp án đúng: teaches
-              </div>
-            </div>
-
-            <div className={c("exerciseItem")}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
-                Câu 2 • Điền từ (Fill-in-the-blank)
-              </div>
-              <div style={{ fontWeight: 600 }}>
-                He usually ______ his homework before dinner. (do)
-              </div>
-              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
-                Đáp án đúng: does
-              </div>
-            </div>
-
-            <div className={c("exerciseItem")}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
-                Câu 3 • Ghép câu (Word Ordering)
-              </div>
-              <div style={{ fontWeight: 600 }}>
-                What time does the class start?
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className={c("btnSecondary")}
+                  onClick={() => {
+                    setCanonicalJsonText(
+                      JSON.stringify(canonicalExercises, null, 2)
+                    );
+                    setShowCanonicalJson((v) => !v);
+                  }}
+                >
+                  <Code2 size={14} />{" "}
+                  {showCanonicalJson ? "Đóng JSON" : "Dán JSON (AI)"}
+                </button>
+                <button
+                  type="button"
+                  className={c("btnPrimary")}
+                  onClick={() => {
+                    setCanonicalExercises((prev) => [
+                      ...prev,
+                      {
+                        id: `q_${prev.length + 1}`,
+                        sentence: "",
+                        blankTarget: "",
+                        distractors: ["", "", ""],
+                        errorWrong: "",
+                        hint: "",
+                        explanation: "",
+                      },
+                    ]);
+                    setSaveState("Chưa lưu thay đổi...");
+                  }}
+                >
+                  <Plus size={14} /> Thêm câu gốc
+                </button>
               </div>
             </div>
 
-            <div className={c("exerciseItem")}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
-                Câu 4 • Tìm lỗi sai (Error Spotting)
-              </div>
-              <div style={{ fontWeight: 600 }}>
-                She [don&apos;t like] drinking black coffee in the morning.
-              </div>
-              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
-                Sửa thành: doesn&apos;t like
+            <div
+              className={c("exerciseItem")}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 10,
+                background: "#f8f9ff",
+                borderColor: "#e0e7ff",
+              }}
+            >
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: "#374151" }}>
+                Ẩn/Hiện chế độ học:
+              </span>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                {[
+                  { id: "mcq", label: "Trắc nghiệm" },
+                  { id: "error", label: "Sửa lỗi" },
+                  { id: "fill", label: "Điền từ" },
+                  { id: "order", label: "Sắp xếp câu" },
+                ].map((m) => {
+                  const isOn = enabledModes.includes(m.id);
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        if (isOn && enabledModes.length <= 1) {
+                          notify("Cần giữ ít nhất 1 chế độ học");
+                          return;
+                        }
+                        setEnabledModes((prev) =>
+                          isOn
+                            ? prev.filter((x) => x !== m.id)
+                            : [...prev, m.id]
+                        );
+                        setSaveState("Chưa lưu thay đổi...");
+                      }}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: 999,
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                        border: isOn ? "1px solid #4f46e5" : "1px solid #d1d5db",
+                        background: isOn ? "#4f46e5" : "#ffffff",
+                        color: isOn ? "#ffffff" : "#9ca3af",
+                        textDecoration: isOn ? "none" : "line-through",
+                      }}
+                    >
+                      {isOn ? "✓ " : ""}{m.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
+            {showCanonicalJson && (
+              <div className={c("exerciseItem")} style={{ gap: 8 }}>
+                <textarea
+                  value={canonicalJsonText}
+                  onChange={(e) => setCanonicalJsonText(e.target.value)}
+                  placeholder="Dán mảng JSON câu gốc..."
+                  style={{
+                    width: "100%",
+                    minHeight: 190,
+                    fontFamily: "monospace",
+                    fontSize: 12,
+                    padding: 10,
+                    borderRadius: 8,
+                    border: "1px solid #d1d5db",
+                  }}
+                />
+                <button
+                  type="button"
+                  className={c("btnPrimary")}
+                  style={{ width: "fit-content" }}
+                  onClick={() => {
+                    try {
+                      const parsed = JSON.parse(canonicalJsonText);
+                      if (!Array.isArray(parsed)) {
+                        notify("JSON phải là một mảng []");
+                        return;
+                      }
+                      setCanonicalExercises(parsed);
+                      setShowCanonicalJson(false);
+                      setSaveState("Chưa lưu thay đổi...");
+                      notify(`Đã nạp ${parsed.length} câu gốc`);
+                    } catch (err) {
+                      notify(`JSON lỗi: ${err.message}`);
+                    }
+                  }}
+                >
+                  Áp dụng mảng JSON
+                </button>
+              </div>
+            )}
+
+            {canonicalExercises.length === 0 ? (
+              <div className={c("exerciseItem")}>
+                <span style={{ fontSize: 13, color: "#6b7280" }}>
+                  Chưa có câu gốc nào. Bấm &ldquo;+ Thêm câu gốc&rdquo; hoặc &ldquo;Dán JSON (AI)&rdquo;.
+                </span>
+              </div>
+            ) : (
+              canonicalExercises.map((item, idx) => (
+                <div key={item.id || idx} className={c("exerciseItem")} style={{ gap: 8 }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
+                      Câu gốc #{idx + 1}
+                    </span>
+                    <button
+                      type="button"
+                      className={c("btnSecondary")}
+                      style={{ padding: "4px 8px", fontSize: 11.5 }}
+                      onClick={() => {
+                        setCanonicalExercises((prev) =>
+                          prev.filter((_, i) => i !== idx)
+                        );
+                        setSaveState("Chưa lưu thay đổi...");
+                      }}
+                    >
+                      Xóa
+                    </button>
+                  </div>
+                  <input
+                    className={c("metaInput")}
+                    placeholder="Câu tiếng Anh hoàn chỉnh (VD: She drinks coffee every morning.)"
+                    value={item.sentence || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCanonicalExercises((prev) =>
+                        prev.map((q, i) =>
+                          i === idx
+                            ? {
+                                ...q,
+                                sentence: val,
+                                tokens: val.trim().split(/\s+/).filter(Boolean),
+                              }
+                            : q
+                        )
+                      );
+                      setSaveState("Chưa lưu thay đổi...");
+                    }}
+                  />
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    <input
+                      className={c("metaInput")}
+                      placeholder="Từ mục tiêu (blankTarget)"
+                      value={item.blankTarget || ""}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCanonicalExercises((prev) =>
+                          prev.map((q, i) =>
+                            i === idx ? { ...q, blankTarget: val } : q
+                          )
+                        );
+                        setSaveState("Chưa lưu thay đổi...");
+                      }}
+                    />
+                    <input
+                      className={c("metaInput")}
+                      placeholder="Từ sai cho Sửa lỗi (errorWrong)"
+                      value={item.errorWrong || ""}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCanonicalExercises((prev) =>
+                          prev.map((q, i) =>
+                            i === idx ? { ...q, errorWrong: val } : q
+                          )
+                        );
+                        setSaveState("Chưa lưu thay đổi...");
+                      }}
+                    />
+                  </div>
+                  <input
+                    className={c("metaInput")}
+                    placeholder="3 đáp án nhiễu (cách nhau dấu phẩy)"
+                    value={(item.distractors || []).join(", ")}
+                    onChange={(e) => {
+                      const arr = e.target.value
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      setCanonicalExercises((prev) =>
+                        prev.map((q, i) =>
+                          i === idx ? { ...q, distractors: arr } : q
+                        )
+                      );
+                      setSaveState("Chưa lưu thay đổi...");
+                    }}
+                  />
+                  <input
+                    className={c("metaInput")}
+                    placeholder="Gợi ý Điền từ (hint)"
+                    value={item.hint || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCanonicalExercises((prev) =>
+                        prev.map((q, i) =>
+                          i === idx ? { ...q, hint: val } : q
+                        )
+                      );
+                      setSaveState("Chưa lưu thay đổi...");
+                    }}
+                  />
+                  <input
+                    className={c("metaInput")}
+                    placeholder="Giải thích đáp án (explanation)"
+                    value={item.explanation || ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCanonicalExercises((prev) =>
+                        prev.map((q, i) =>
+                          i === idx ? { ...q, explanation: val } : q
+                        )
+                      );
+                      setSaveState("Chưa lưu thay đổi...");
+                    }}
+                  />
+                </div>
+              ))
+            )}
           </div>
         )}
 

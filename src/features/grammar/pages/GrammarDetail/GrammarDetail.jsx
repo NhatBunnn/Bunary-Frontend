@@ -6,7 +6,8 @@ import {
   Award,
   CheckCircle2,
   Circle,
-  Play,
+  ClipboardCheck,
+  Sparkles,
   Volume2,
 } from "lucide-react";
 import styles from "./GrammarDetail.module.css";
@@ -219,11 +220,11 @@ function GrammarDetail() {
     }
   }, [stt, subId]);
 
-  const goToPractice = () => {
+  const goToPractice = (mode = "practice") => {
     const base = subId
       ? `/grammar/${stt}/${subId}/practice`
       : `/grammar/${stt}/practice`;
-    navigate(base);
+    navigate(`${base}?mode=${mode}`);
   };
 
   // View 2A: Danh sách thẻ con (khi Collection có > 1 bài, VD: 12 Thì)
@@ -426,15 +427,26 @@ function GrammarDetail() {
         </div>
 
         <div className={ec("topRight")}>
-          {activeLesson.exercises?.length > 0 && (
-            <button
-              type="button"
-              className={ec("btnPrimary")}
-              onClick={goToPractice}
-            >
-              <Play size={14} />
-              Làm bài tập ({activeLesson.exercises.length})
-            </button>
+          {(activeLesson.canonicalExercises?.length > 0 ||
+            activeLesson.exercises?.length > 0) && (
+            <>
+              <button
+                type="button"
+                className={ec("btnSecondary")}
+                onClick={() => goToPractice("practice")}
+              >
+                <Sparkles size={14} />
+                Luyện tập
+              </button>
+              <button
+                type="button"
+                className={ec("btnPrimary")}
+                onClick={() => goToPractice("test")}
+              >
+                <ClipboardCheck size={14} />
+                Kiểm tra
+              </button>
+            </>
           )}
         </div>
       </header>

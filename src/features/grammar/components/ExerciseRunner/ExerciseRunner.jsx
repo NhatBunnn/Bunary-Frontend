@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RotateCcw, CheckCircle2, XCircle } from "lucide-react";
 import styles from "./ExerciseRunner.module.css";
 import { bindClass } from "@/utils/classnames";
 
@@ -7,77 +8,176 @@ const c = bindClass(styles);
 const TYPE_LABELS = {
   mcq: "Trắc nghiệm",
   fill: "Điền từ",
-  order: "Ghép câu",
-  error: "Tìm lỗi sai",
+  order: "Sắp xếp câu",
+  error: "Sửa lỗi",
 };
 
-function ExerciseRunner({ exercise, onAnswered, onNext, nextLabel }) {
-  const [answered, setAnswered] = useState(null);
+const normalizeText = (str) =>
+  (str || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[.!?]/g, "")
+    .replace(/\s+/g, " ");
+
+export function evaluateAnswer(exercise, payload) {
+  if (!exercise || !payload) return false;
+  if (exercise.type === "mcq") {
+    return payload.chosenIdx === exercise.answer;
+  }
+  if (exercise.type === "fill") {
+    const clean = normalizeText(payload.text);
+    if (!clean) return false;
+    return exercise.answers.some((a) => normalizeText(a) === clean);
+  }
+  if (exercise.type === "order") {
+    const built = (payload.words || []).map((w) => w.word).join(" ");
+    return normalizeText(built) === normalizeText(exercise.correctSentence);
+  }
+  if (exercise.type === "error") {
+    const seg = exercise.segments?.[payload.chosenIdx];
+    if (!seg?.wrong) return false;
+    const validFixes = exercise.acceptedAnswers?.length
+      ? exercise.acceptedAnswers
+      : exercise.correction
+      ? [exercise.correction]
+      : [];
+    if (validFixes.length > 0) {
+      const clean = normalizeText(payload.fixText);
+      return validFixes.some((a) => normalizeText(a) === clean);
+    }
+    return true;
+  }
+  return false;
+}
+
+function ExerciseRunner({
+  exercise,
+  mode = "practice", // "practice" | "test"
+  savedAnswer = null,
+  isSubmitted = false,
+  onAnswered,
+  onSaveAnswer,
+  onNext,
+  nextLabel,
+}) {
+  const isTest = mode === "test";
+  const showResult = isTest ? isSubmitted : savedAnswer !== null;
+
   const [fillVal, setFillVal] = useState("");
   const [selectedWords, setSelectedWords] = useState([]);
+  const [pickedErrorIdx, setPickedErrorIdx] = useState(null);
+  const [errorFixInput, setErrorFixInput] = useState("");
 
   useEffect(() => {
-    setAnswered(null);
-    setFillVal("");
-    setSelectedWords([]);
-  }, [exercise]);
+    if (exercise?.type === "fill") {
+      setFillVal(savedAnswer?.text || "");
+    } else {
+      setFillVal("");
+    }
+    if (exercise?.type === "order") {
+      setSelectedWords(savedAnswer?.words || []);
+    } else {
+      setSelectedWords([]);
+    }
+    if (exercise?.type === "error") {
+      setPickedErrorIdx(savedAnswer?.chosenIdx ?? null);
+      setErrorFixInput(savedAnswer?.fixText || "");
+    } else {
+      setPickedErrorIdx(null);
+      setErrorFixInput("");
+    }
+  }, [exercise, savedAnswer]);
 
-  const submitResult = (ok, chosenIdx = null) => {
-    if (answered !== null) return;
-    setAnswered({ ok, chosenIdx });
-    onAnswered?.(ok);
+  if (!exercise) return null;
+
+  const commitAnswer = (payload) => {
+    if (!isTest && savedAnswer !== null) return;
+    if (isTest && isSubmitted) return;
+
+    const ok = evaluateAnswer(exercise, payload);
+    const record = { ...payload, ok };
+
+    if (isTest) {
+      onSaveAnswer?.(record);
+    } else {
+      onAnswered?.(record);
+    }
   };
 
   const handleCheckFill = () => {
-    const clean = fillVal.trim().toLowerCase();
-    if (!clean) return;
-    const isOk = exercise.answers.some((a) => a.toLowerCase() === clean);
-    submitResult(isOk);
+    if (!fillVal.trim()) return;
+    commitAnswer({ text: fillVal });
   };
 
   const handleToggleWord = (word, idx) => {
-    if (answered !== null) return;
+    if (showResult) return;
     setSelectedWords((prev) => {
       const exists = prev.some((w) => w.idx === idx);
-      return exists ? prev.filter((w) => w.idx !== idx) : [...prev, { idx, word }];
+      const next = exists
+        ? prev.filter((w) => w.idx !== idx)
+        : [...prev, { idx, word }];
+      if (isTest) {
+        onSaveAnswer?.({
+          words: next,
+          ok: evaluateAnswer(exercise, { words: next }),
+        });
+      }
+      return next;
     });
+  };
+
+  const handleResetOrder = () => {
+    if (showResult) return;
+    setSelectedWords([]);
+    if (isTest) {
+      onSaveAnswer?.(null);
+    }
   };
 
   const handleCheckOrder = () => {
     if (!selectedWords.length) return;
-    const built = selectedWords.map((w) => w.word).join(" ").trim();
-    submitResult(built === exercise.correctSentence);
+    commitAnswer({ words: selectedWords });
   };
 
   return (
-    <>
+    <div className={c("runnerWrap")}>
       <div className={c("quizPrompt")}>
         <div className={c("typeTagRow")}>
           <span className={c("typeTag")}>
             {TYPE_LABELS[exercise.type] || "Bài tập"}
           </span>
+          {isTest && !isSubmitted && savedAnswer && (
+            <span className={c("savedBadge")}>Đã lưu</span>
+          )}
         </div>
-        {exercise.prompt}
+        <div className={c("promptText")}>{exercise.prompt}</div>
       </div>
 
       {exercise.type === "mcq" && (
         <div className={c("optionsGrid")}>
           {exercise.options.map((opt, idx) => {
+            const isChosen = savedAnswer?.chosenIdx === idx;
             const isCorrect = idx === exercise.answer;
-            const isChosenWrong =
-              answered !== null && answered.chosenIdx === idx && !isCorrect;
+            const showCorrect = showResult && isCorrect;
+            const showWrong = showResult && isChosen && !isCorrect;
+            const showSelected = isTest && !isSubmitted && isChosen;
+
             return (
               <button
-                key={opt}
+                key={`${opt}-${idx}`}
                 type="button"
-                disabled={answered !== null}
-                onClick={() => submitResult(isCorrect, idx)}
+                disabled={showResult}
+                onClick={() => commitAnswer({ chosenIdx: idx })}
                 className={c("optionBtn", {
-                  optionCorrect: answered !== null && isCorrect,
-                  optionWrong: isChosenWrong,
+                  optionSelected: showSelected,
+                  optionCorrect: showCorrect,
+                  optionWrong: showWrong,
                 })}
               >
-                {String.fromCharCode(65 + idx)}. {opt}
+                <span className={c("optionKey")}>
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span className={c("optionLabel")}>{opt}</span>
               </button>
             );
           })}
@@ -87,21 +187,34 @@ function ExerciseRunner({ exercise, onAnswered, onNext, nextLabel }) {
       {exercise.type === "fill" && (
         <div className={c("fillWrap")}>
           <div className={c("fillBox")}>
-            {exercise.prefix}
+            <span>{exercise.prefix}</span>
             <input
               type="text"
               value={fillVal}
-              disabled={answered !== null}
-              onChange={(e) => setFillVal(e.target.value)}
+              disabled={showResult}
+              onChange={(e) => {
+                const val = e.target.value;
+                setFillVal(val);
+                if (isTest && !isSubmitted) {
+                  onSaveAnswer?.(
+                    val.trim()
+                      ? { text: val, ok: evaluateAnswer(exercise, { text: val }) }
+                      : null
+                  );
+                }
+              }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") handleCheckFill();
+                if (e.key === "Enter" && !isTest) handleCheckFill();
               }}
               placeholder="Nhập đáp án..."
-              className={c("fillInput")}
+              className={c("fillInput", {
+                fillInputCorrect: showResult && savedAnswer?.ok,
+                fillInputWrong: showResult && !savedAnswer?.ok,
+              })}
             />
-            {exercise.suffix}
+            <span>{exercise.suffix}</span>
           </div>
-          {answered === null && (
+          {!isTest && !showResult && (
             <button
               type="button"
               className={c("checkBtn")}
@@ -126,7 +239,7 @@ function ExerciseRunner({ exercise, onAnswered, onNext, nextLabel }) {
                 <button
                   key={item.idx}
                   type="button"
-                  disabled={answered !== null}
+                  disabled={showResult}
                   onClick={() => handleToggleWord(item.word, item.idx)}
                   className={c("selectedChip")}
                 >
@@ -142,7 +255,7 @@ function ExerciseRunner({ exercise, onAnswered, onNext, nextLabel }) {
                 <button
                   key={`${word}-${idx}`}
                   type="button"
-                  disabled={answered !== null || used}
+                  disabled={showResult || used}
                   onClick={() => handleToggleWord(word, idx)}
                   className={c("wordChip", { wordChipUsed: used })}
                 >
@@ -151,68 +264,178 @@ function ExerciseRunner({ exercise, onAnswered, onNext, nextLabel }) {
               );
             })}
           </div>
-          {answered === null && (
-            <button
-              type="button"
-              className={c("checkBtn")}
-              onClick={handleCheckOrder}
-              disabled={selectedWords.length === 0}
-            >
-              Kiểm tra câu
-            </button>
+          {!showResult && (
+            <div className={c("orderActions")}>
+              {!isTest && (
+                <button
+                  type="button"
+                  className={c("checkBtn")}
+                  onClick={handleCheckOrder}
+                  disabled={selectedWords.length === 0}
+                >
+                  Kiểm tra câu
+                </button>
+              )}
+              {selectedWords.length > 0 && (
+                <button
+                  type="button"
+                  className={c("resetOrderBtn")}
+                  onClick={handleResetOrder}
+                >
+                  <RotateCcw size={13} />
+                  Làm lại
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}
 
       {exercise.type === "error" && (
-        <div className={c("errorSegmentsBox")}>
-          {exercise.segments.map((seg, idx) => {
-            const isWrongChosen =
-              answered !== null && answered.chosenIdx === idx && !seg.wrong;
-            return (
-              <button
-                key={`${seg.text}-${idx}`}
-                type="button"
-                disabled={answered !== null}
-                onClick={() => submitResult(seg.wrong, idx)}
-                className={c("errorSegBtn", {
-                  errorSegCorrect: answered !== null && seg.wrong,
-                  errorSegWrong: isWrongChosen,
-                })}
-              >
-                {seg.text}
-              </button>
-            );
-          })}
+        <div className={c("errorWrap")}>
+          <div className={c("errorSegmentsBox")}>
+            {exercise.segments.map((seg, idx) => {
+              const isPicked = pickedErrorIdx === idx;
+              const isChosen = savedAnswer?.chosenIdx === idx;
+              const showCorrect = showResult && seg.wrong;
+              const showWrong = showResult && isChosen && !seg.wrong;
+              const showSelected = !showResult && isPicked;
+
+              return (
+                <button
+                  key={`${seg.text}-${idx}`}
+                  type="button"
+                  disabled={showResult}
+                  onClick={() => {
+                    setPickedErrorIdx(idx);
+                    setErrorFixInput("");
+                  }}
+                  className={c("errorSegBtn", {
+                    errorSegSelected: showSelected,
+                    errorSegCorrect: showCorrect,
+                    errorSegWrong: showWrong,
+                  })}
+                >
+                  {seg.text}
+                </button>
+              );
+            })}
+          </div>
+
+          {pickedErrorIdx !== null ? (
+            <div className={c("fixPanel")}>
+              <div className={c("fixPanelTitle")}>
+                Sửa &ldquo;{exercise.segments[pickedErrorIdx]?.text}&rdquo; thành:
+              </div>
+              <div className={c("fixInputRow")}>
+                <input
+                  type="text"
+                  value={errorFixInput}
+                  disabled={showResult}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setErrorFixInput(val);
+                    if (isTest && !isSubmitted) {
+                      const payload = {
+                        chosenIdx: pickedErrorIdx,
+                        fixText: val,
+                      };
+                      onSaveAnswer?.(
+                        val.trim()
+                          ? { ...payload, ok: evaluateAnswer(exercise, payload) }
+                          : null
+                      );
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !isTest && errorFixInput.trim()) {
+                      commitAnswer({
+                        chosenIdx: pickedErrorIdx,
+                        fixText: errorFixInput,
+                      });
+                    }
+                  }}
+                  placeholder="Nhập từ sửa đúng..."
+                  className={c("fillInput", {
+                    fillInputCorrect: showResult && savedAnswer?.ok,
+                    fillInputWrong: showResult && !savedAnswer?.ok,
+                  })}
+                />
+                {!isTest && !showResult && (
+                  <button
+                    type="button"
+                    className={c("checkBtn")}
+                    disabled={!errorFixInput.trim()}
+                    onClick={() =>
+                      commitAnswer({
+                        chosenIdx: pickedErrorIdx,
+                        fixText: errorFixInput,
+                      })
+                    }
+                  >
+                    Xác nhận sửa
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            !showResult && (
+              <p className={c("errorStepHint")}>
+                Bước 1: Chạm vào từ hoặc cụm từ bị sai trong câu trên.
+              </p>
+            )
+          )}
         </div>
       )}
 
-      {answered !== null && (
+      {showResult && (
         <div
           className={c("feedbackBox", {
-            feedbackOk: answered.ok,
-            feedbackErr: !answered.ok,
+            feedbackOk: savedAnswer?.ok,
+            feedbackErr: !savedAnswer?.ok,
           })}
         >
-          <div>
-            <strong>{answered.ok ? "Chính xác." : "Chưa đúng."}</strong>{" "}
-            {exercise.explanation}
-            {exercise.type === "fill" && !answered.ok && (
-              <span> (Đáp án đúng: {exercise.answers[0]})</span>
-            )}
-            {exercise.type === "order" && !answered.ok && (
-              <span> (Câu đúng: &ldquo;{exercise.correctSentence}&rdquo;)</span>
-            )}
-            {exercise.type === "error" && (
-              <span> (Sửa thành: &ldquo;{exercise.correction}&rdquo;)</span>
-            )}
+          <div className={c("feedbackContent")}>
+            <div className={c("feedbackTitleRow")}>
+              {savedAnswer?.ok ? (
+                <CheckCircle2 size={17} />
+              ) : (
+                <XCircle size={17} />
+              )}
+              <strong>
+                {savedAnswer?.ok ? "Chính xác!" : "Chưa chính xác."}
+              </strong>
+            </div>
+            <p className={c("feedbackExplain")}>
+              {exercise.explanation}
+              {exercise.type === "fill" && !savedAnswer?.ok && (
+                <span className={c("correctHint")}>
+                  {" "}
+                  (Đáp án đúng: <strong>{exercise.answers[0]}</strong>)
+                </span>
+              )}
+              {exercise.type === "order" && !savedAnswer?.ok && (
+                <span className={c("correctHint")}>
+                  {" "}
+                  (Câu đúng: &ldquo;{exercise.correctSentence}&rdquo;)
+                </span>
+              )}
+              {exercise.type === "error" && (
+                <span className={c("correctHint")}>
+                  {" "}
+                  (Sửa thành: &ldquo;{exercise.correction}&rdquo;)
+                </span>
+              )}
+            </p>
           </div>
-          <button type="button" className={c("nextQBtn")} onClick={onNext}>
-            {nextLabel}
-          </button>
+          {!isTest && onNext && (
+            <button type="button" className={c("nextQBtn")} onClick={onNext}>
+              {nextLabel}
+            </button>
+          )}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
