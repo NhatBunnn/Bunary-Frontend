@@ -14,6 +14,8 @@ import {
   Youtube,
   CalendarCheck,
   BookOpen,
+  BookA,
+  BookMarked,
 } from "lucide-react";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
@@ -26,7 +28,9 @@ const MENU_GROUPS = [
     items: [
       { icon: Home, label: "Trang chủ", to: "/" },
       { icon: CalendarCheck, label: "Lịch học", to: "/study-plan" },
+      { icon: BookA, label: "Từ vựng", to: "/wordsets" },
       { icon: BookOpen, label: "Ngữ pháp", to: "/grammar" },
+      { icon: BookMarked, label: "Từ điển", to: "/dictionary" },
       { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
       { icon: Sparkles, label: "Trợ lý AI", badge: "Sắp có" },
     ],

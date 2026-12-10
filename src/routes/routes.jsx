@@ -50,6 +50,7 @@ import StudyPlan from "@/features/studyPlan/pages/StudyPlan/StudyPlan";
 import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadmap";
 import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
 import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
+import DictionaryPage from "@/features/dictionary/pages/DictionaryPage/DictionaryPage";
 
 const publicRoutes = [
   // FallBack
@@ -69,6 +70,7 @@ const privateRoutes = [
   { path: "/grammar/:stt/:subId/practice", Page: GrammarPractice, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
+  { path: "/dictionary", Page: DictionaryPage, Layout: DefaultLayout },
 
   { path: "/terms", Page: TermPage, Layout: DefaultLayout },
   { path: "/wordset", Page: WordSetPage, Layout: DefaultLayout },
