@@ -1,0 +1,1052 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
+  ArrowLeft,
+  Bold,
+  BookOpen,
+  Eye,
+  Highlighter,
+  Image as ImageIcon,
+  Indent,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Outdent,
+  Palette,
+  Plus,
+  Quote,
+  RemoveFormatting,
+  Save,
+  Sparkles,
+  Strikethrough,
+  StickyNote,
+  Table2,
+  Underline,
+} from "lucide-react";
+import styles from "./GrammarEditorMockup.module.css";
+import "@/features/grammar/styles/grammarDocument.css";
+import { bindClass } from "@/utils/classnames";
+import { getCollectionByStt, upsertCollection } from "@/features/grammar/data/grammarStore";
+import {
+  fetchGrammarCollectionDetail,
+  saveAdminGrammarCollection,
+} from "@/features/grammar/services/grammarApi";
+import {
+  blocksToHtml,
+  htmlToBlocks,
+  normalizeLessonSections,
+} from "@/features/grammar/utils/grammarBlocks";
+
+const c = bindClass(styles);
+
+function buildDocumentHtml(lesson) {
+  if (!lesson) return "";
+  if (lesson.contentHtml) return lesson.contentHtml;
+  let html = "";
+  if (lesson.intro) {
+    html += `<p>${lesson.intro}</p>`;
+  }
+  if (lesson.formula) {
+    html += `<div class="bunary-node-formula"><div class="bunary-node-label">Công thức ngữ pháp</div><div class="bunary-node-formula-code">${lesson.formula}</div></div>`;
+  }
+  (lesson.sections || []).forEach((sec, idx) => {
+    html += `<h2>${idx + 1}. ${sec.title}</h2>`;
+    if (sec.summary) html += `<p>${sec.summary}</p>`;
+    (sec.items || []).forEach((item) => {
+      html += `<p><strong>${item.name}:</strong> ${item.role || ""}</p>`;
+      if (item.exampleEn) {
+        html += `<div class="bunary-node-example"><div class="bunary-node-example-en">${item.exampleEn}</div>${item.exampleVi ? `<div class="bunary-node-example-vi">${item.exampleVi}</div>` : ""}</div>`;
+      }
+    });
+  });
+  return html;
+}
+
+function GrammarEditorMockup() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editorRef = useRef(null);
+
+  const stt = searchParams.get("stt") || "15";
+  const lessonId = searchParams.get("lessonId") || "present-simple";
+  const [collection, setCollection] = useState(() => getCollectionByStt(stt));
+  const targetLesson =
+    collection?.lessons?.find((l) => l.id === lessonId) ||
+    collection?.lessons?.[0] ||
+    null;
+
+  const [activeMode, setActiveMode] = useState("document"); // 'document' | 'json' | 'exercises'
+  const [saveState, setSaveState] = useState("Đã lưu • Vừa xong");
+  const [showMeta, setShowMeta] = useState(true);
+  const [toastMsg, setToastMsg] = useState("");
+  const [sections, setSections] = useState(() =>
+    normalizeLessonSections(targetLesson)
+  );
+  const [activeSecIdx, setActiveSecIdx] = useState(0);
+  const [jsonDraft, setJsonDraft] = useState("");
+  const [jsonError, setJsonError] = useState("");
+
+  // Metadata tách biệt hoàn toàn khỏi nội dung tài liệu
+  const [meta, setMeta] = useState(() => ({
+    title: targetLesson
+      ? `${targetLesson.vi} (${targetLesson.en})`
+      : "Thì Hiện tại đơn (Present Simple)",
+    slug: targetLesson?.id || "present-simple",
+    description:
+      targetLesson?.intro ||
+      "Diễn tả thói quen lặp lại, sự thật hiển nhiên và lịch trình cố định.",
+    level: collection?.level || "A1–A2",
+    category: collection
+      ? `#${collection.stt} – ${collection.vi}`
+      : "#15 – Các thì tiếng Anh",
+    status: collection?.published === false ? "DRAFT" : "PUBLISHED",
+  }));
+
+  useEffect(() => {
+    let active = true;
+    fetchGrammarCollectionDetail(stt)
+      .then((data) => {
+        if (active && data) {
+          setCollection(data);
+        }
+      })
+      .catch(() => {
+        // Fallback to local store
+      });
+    return () => {
+      active = false;
+    };
+  }, [stt]);
+
+  useEffect(() => {
+    if (!targetLesson) return;
+    const normalized = normalizeLessonSections(targetLesson);
+    const nextSections =
+      normalized.length > 0
+        ? normalized
+        : [
+            {
+              key: "part1",
+              badge: "Phần 1",
+              title: `1. ${targetLesson.vi || "Nội dung chính"}`,
+              summary: "",
+              items: [{ type: "paragraph", html: targetLesson.intro || "" }],
+            },
+          ];
+    setSections(nextSections);
+    setActiveSecIdx(0);
+    if (editorRef.current && activeMode === "document") {
+      editorRef.current.innerHTML = blocksToHtml(nextSections[0]?.items || []);
+    }
+  }, [stt, lessonId, targetLesson]);
+
+  const syncCurrentEditorToSections = (baseSections = sections) => {
+    if (!editorRef.current || activeMode !== "document") return baseSections;
+    const parsedBlocks = htmlToBlocks(editorRef.current.innerHTML);
+    return baseSections.map((sec, idx) =>
+      idx === activeSecIdx ? { ...sec, items: parsedBlocks } : sec
+    );
+  };
+
+  const handleSwitchSection = (nextIdx) => {
+    const synced = syncCurrentEditorToSections();
+    setSections(synced);
+    setActiveSecIdx(nextIdx);
+    if (editorRef.current) {
+      editorRef.current.innerHTML = blocksToHtml(synced[nextIdx]?.items || []);
+    }
+  };
+
+  const handleAddSection = () => {
+    const synced = syncCurrentEditorToSections();
+    const num = synced.length + 1;
+    const newSec = {
+      key: `part-${Date.now()}`,
+      badge: `Phần ${num}`,
+      title: `${num}. Phần mới`,
+      summary: "",
+      items: [
+        { type: "heading", level: 2, text: `${num}. Phần mới` },
+        { type: "paragraph", html: "Nhập nội dung lý thuyết tại đây..." },
+      ],
+    };
+    const next = [...synced, newSec];
+    setSections(next);
+    setActiveSecIdx(next.length - 1);
+    setSaveState("Chưa lưu thay đổi...");
+    if (editorRef.current) {
+      editorRef.current.innerHTML = blocksToHtml(newSec.items);
+    }
+  };
+
+  const handleRemoveSection = (idxToRemove) => {
+    if (sections.length <= 1) return;
+    const synced = syncCurrentEditorToSections();
+    const next = synced.filter((_, i) => i !== idxToRemove);
+    const nextIdx = Math.min(activeSecIdx, next.length - 1);
+    setSections(next);
+    setActiveSecIdx(nextIdx);
+    setSaveState("Chưa lưu thay đổi...");
+    if (editorRef.current) {
+      editorRef.current.innerHTML = blocksToHtml(next[nextIdx]?.items || []);
+    }
+  };
+
+  const handleSectionTitleChange = (val) => {
+    setSections((prev) =>
+      prev.map((sec, i) => (i === activeSecIdx ? { ...sec, title: val } : sec))
+    );
+    setSaveState("Chưa lưu thay đổi...");
+  };
+
+  const sectionsToJsonString = (secs) =>
+    JSON.stringify(
+      {
+        sections: (secs || []).map((s) => ({
+          key: s.key,
+          badge: s.badge,
+          title: s.title,
+          blocks: s.items,
+        })),
+      },
+      null,
+      2
+    );
+
+  const parseJsonToSections = (rawText) => {
+    const parsed = JSON.parse(rawText);
+    const arr = Array.isArray(parsed) ? parsed : parsed?.sections;
+    if (!Array.isArray(arr) || arr.length === 0) {
+      throw new Error("JSON phải có mảng 'sections' (ít nhất 1 phần).");
+    }
+    return arr.map((s, idx) => ({
+      key: s.key || `part-${idx + 1}`,
+      badge: s.badge || `Phần ${idx + 1}`,
+      title: s.title || `${idx + 1}. Phần ${idx + 1}`,
+      summary: s.summary || "",
+      items: Array.isArray(s.blocks)
+        ? s.blocks
+        : Array.isArray(s.items)
+        ? s.items
+        : [],
+    }));
+  };
+
+  const handleApplyJson = () => {
+    try {
+      const next = parseJsonToSections(jsonDraft);
+      setSections(next);
+      setActiveSecIdx(0);
+      setJsonError("");
+      setSaveState("Chưa lưu thay đổi...");
+      notify("Đã áp dụng JSON vào bài học");
+      return next;
+    } catch (e) {
+      setJsonError(e.message || "JSON không hợp lệ");
+      return null;
+    }
+  };
+
+  const handleFormatJson = () => {
+    try {
+      const parsed = JSON.parse(jsonDraft);
+      setJsonDraft(JSON.stringify(parsed, null, 2));
+      setJsonError("");
+    } catch (e) {
+      setJsonError(e.message || "JSON không hợp lệ");
+    }
+  };
+
+  const handleSwitchMode = (mode) => {
+    let latestSections = sections;
+    if (activeMode === "document" && mode !== "document") {
+      latestSections = syncCurrentEditorToSections();
+      setSections(latestSections);
+    } else if (activeMode === "json" && mode !== "json") {
+      try {
+        latestSections = parseJsonToSections(jsonDraft);
+        setSections(latestSections);
+        setActiveSecIdx((prev) => Math.min(prev, latestSections.length - 1));
+        setJsonError("");
+      } catch (e) {
+        setJsonError(e.message || "JSON không hợp lệ — hãy sửa trước khi chuyển tab");
+        return;
+      }
+    }
+
+    if (mode === "json") {
+      setJsonDraft(sectionsToJsonString(latestSections));
+      setJsonError("");
+    }
+
+    setActiveMode(mode);
+    if (mode === "document") {
+      setTimeout(() => {
+        if (editorRef.current) {
+          editorRef.current.innerHTML = blocksToHtml(
+            latestSections[Math.min(activeSecIdx, latestSections.length - 1)]?.items || []
+          );
+        }
+      }, 0);
+    }
+  };
+
+  const notify = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(""), 2200);
+  };
+
+  const execFormat = (cmd, value = null) => {
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, value);
+    setSaveState("Chưa lưu thay đổi...");
+  };
+
+  const insertHtmlBlock = (html) => {
+    editorRef.current?.focus();
+    document.execCommand("insertHTML", false, html);
+    setSaveState("Chưa lưu thay đổi...");
+  };
+
+  const handleInsertFormula = () => {
+    insertHtmlBlock(`
+      <div class="bunary-node-formula" contenteditable="true">
+        <div class="bunary-node-label">Công thức ngữ pháp</div>
+        <div class="bunary-node-formula-code">S + V(s/es) + O</div>
+      </div><p><br/></p>
+    `);
+  };
+
+  const handleInsertExample = () => {
+    insertHtmlBlock(`
+      <div class="bunary-node-example" contenteditable="true">
+        <div class="bunary-node-example-en">She drinks coffee every morning.</div>
+        <div class="bunary-node-example-vi">Cô ấy uống cà phê mỗi sáng.</div>
+      </div><p><br/></p>
+    `);
+  };
+
+  const handleInsertNote = () => {
+    insertHtmlBlock(`
+      <div class="bunary-node-note" contenteditable="true">
+        <strong>Lưu ý:</strong> Đã mượn trợ động từ <em>doesn't</em> thì động từ phía sau giữ nguyên mẫu.
+      </div><p><br/></p>
+    `);
+  };
+
+  const handleInsertTable = () => {
+    insertHtmlBlock(`
+      <table>
+        <thead>
+          <tr><th>Trường hợp</th><th>Quy tắc</th><th>Ví dụ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Động từ thường</td><td>Thêm -s</td><td>work → works</td></tr>
+          <tr><td>Kết thúc o, s, ch, x, sh</td><td>Thêm -es</td><td>watch → watches</td></tr>
+        </tbody>
+      </table><p><br/></p>
+    `);
+  };
+
+  const handleMockSave = async () => {
+    setSaveState("Đang lưu...");
+    let syncedSections = sections;
+    if (activeMode === "document") {
+      syncedSections = syncCurrentEditorToSections();
+    } else if (activeMode === "json") {
+      try {
+        syncedSections = parseJsonToSections(jsonDraft);
+        setJsonError("");
+      } catch (e) {
+        setJsonError(e.message || "JSON không hợp lệ");
+        setSaveState("Lỗi JSON");
+        notify("JSON chưa hợp lệ, vui lòng kiểm tra lại!");
+        return;
+      }
+    }
+    setSections(syncedSections);
+
+    const baseCol = collection || {
+      stt,
+      stageId: "stage-2",
+      en: "English Tenses",
+      vi: "Các thì tiếng Anh",
+      published: meta.status === "PUBLISHED",
+      lessons: [],
+    };
+    const existingLessons = baseCol.lessons || [];
+    const idx = existingLessons.findIndex((l) => l.id === (targetLesson?.id || lessonId));
+    const updatedLesson = {
+      ...(targetLesson || {
+        id: meta.slug || lessonId,
+        order: "01",
+        en: "Present Simple",
+        vi: "Thì Hiện tại đơn",
+      }),
+      intro: meta.description,
+      sections: syncedSections,
+      contentHtml: null,
+    };
+    const nextLessons =
+      idx >= 0
+        ? existingLessons.map((l, i) => (i === idx ? updatedLesson : l))
+        : [...existingLessons, updatedLesson];
+    const payload = {
+      ...baseCol,
+      published: meta.status === "PUBLISHED",
+      lessons: nextLessons,
+    };
+
+    try {
+      const saved = await saveAdminGrammarCollection(stt, payload);
+      if (saved) {
+        setCollection(saved);
+        upsertCollection(saved);
+        setSaveState("Đã lưu vào Database");
+        notify(`Đã lưu #${stt} — đồng bộ trực tiếp ra /grammar/${stt}`);
+        return;
+      }
+    } catch (err) {
+      const status = err?.response?.status;
+      const serverMsg = err?.response?.data?.message;
+      setSaveState("Lưu thất bại");
+      if (status === 401 || status === 403) {
+        notify("Lỗi quyền truy cập (401/403): Hãy đăng nhập tài khoản ADMIN!");
+      } else {
+        notify(`Lưu thất bại${status ? ` (${status})` : ""}: ${serverMsg || err.message}`);
+      }
+      return;
+    }
+
+    upsertCollection(payload);
+    setCollection(payload);
+    setSaveState("Đã lưu (local)");
+    notify("Đã lưu bản nháp vào trình duyệt (local)");
+  };
+
+  return (
+    <div className={c("editorShell")}>
+      {/* 1. TOP STUDIO HEADER */}
+      <header className={c("topBar")}>
+        <div className={c("topLeft")}>
+          <button
+            type="button"
+            className={c("backBtn")}
+            onClick={() => navigate("/admin/grammar")}
+          >
+            <ArrowLeft size={15} />
+            Quay lại
+          </button>
+
+          <div className={c("docTitleGroup")}>
+            <span className={c("docTitle")}>{meta.title}</span>
+            <span className={c("saveStatus")}>
+              <span className={c("saveDot")} />
+              {saveState}
+            </span>
+          </div>
+        </div>
+
+        <div className={c("modeTabs")}>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode("document")}
+            className={c("modeTab", { modeTabActive: activeMode === "document" })}
+          >
+            Soạn tài liệu
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode("json")}
+            className={c("modeTab", { modeTabActive: activeMode === "json" })}
+          >
+            JSON (sections → blocks)
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode("exercises")}
+            className={c("modeTab", { modeTabActive: activeMode === "exercises" })}
+          >
+            Bài tập riêng (4)
+          </button>
+        </div>
+
+        <div className={c("topRight")}>
+          <button
+            type="button"
+            className={c("btnSecondary")}
+            onClick={() => setShowMeta((v) => !v)}
+          >
+            {showMeta ? "Ẩn thuộc tính" : "Hiện thuộc tính"}
+          </button>
+          <button
+            type="button"
+            className={c("btnSecondary")}
+            onClick={() => navigate(`/grammar/${stt}`)}
+          >
+            <Eye size={14} />
+            Xem trước
+          </button>
+          <button
+            type="button"
+            className={c("btnPrimary")}
+            onClick={handleMockSave}
+          >
+            <Save size={14} />
+            Lưu bài học
+          </button>
+        </div>
+      </header>
+
+      {/* 2. FORMATTING TOOLBAR (Chỉ hiện khi đang ở tab Soạn tài liệu) */}
+      {activeMode === "document" && (
+        <div className={c("toolbar")}>
+          {/* Block & Size */}
+          <div className={c("toolGroup")}>
+            <select
+              className={c("toolSelect")}
+              title="Định dạng đoạn văn"
+              onChange={(e) => execFormat("formatBlock", e.target.value)}
+              defaultValue="p"
+            >
+              <option value="p">Paragraph</option>
+              <option value="h1">Heading 1</option>
+              <option value="h2">Heading 2</option>
+              <option value="h3">Heading 3</option>
+            </select>
+            <select
+              className={c("toolSelect")}
+              title="Cỡ chữ"
+              onChange={(e) => execFormat("fontSize", e.target.value)}
+              defaultValue="3"
+            >
+              <option value="2">13px</option>
+              <option value="3">15px</option>
+              <option value="4">18px</option>
+              <option value="5">22px</option>
+            </select>
+          </div>
+
+          {/* Text Formatting */}
+          <div className={c("toolGroup")}>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="In đậm (Ctrl+B)"
+              onClick={() => execFormat("bold")}
+            >
+              <Bold size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="In nghiêng (Ctrl+I)"
+              onClick={() => execFormat("italic")}
+            >
+              <Italic size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Gạch chân (Ctrl+U)"
+              onClick={() => execFormat("underline")}
+            >
+              <Underline size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Gạch ngang"
+              onClick={() => execFormat("strikeThrough")}
+            >
+              <Strikethrough size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Màu chữ"
+              onClick={() => execFormat("foreColor", "#4f46e5")}
+            >
+              <Palette size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Highlight"
+              onClick={() => execFormat("hiliteColor", "#fef08a")}
+            >
+              <Highlighter size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Xóa định dạng"
+              onClick={() => execFormat("removeFormat")}
+            >
+              <RemoveFormatting size={15} />
+            </button>
+          </div>
+
+          {/* Alignment & Lists */}
+          <div className={c("toolGroup")}>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Căn trái"
+              onClick={() => execFormat("justifyLeft")}
+            >
+              <AlignLeft size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Căn giữa"
+              onClick={() => execFormat("justifyCenter")}
+            >
+              <AlignCenter size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Căn phải"
+              onClick={() => execFormat("justifyRight")}
+            >
+              <AlignRight size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Căn đều"
+              onClick={() => execFormat("justifyFull")}
+            >
+              <AlignJustify size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Danh sách chấm"
+              onClick={() => execFormat("insertUnorderedList")}
+            >
+              <List size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Danh sách số"
+              onClick={() => execFormat("insertOrderedList")}
+            >
+              <ListOrdered size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Thụt lề phải"
+              onClick={() => execFormat("indent")}
+            >
+              <Indent size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Thụt lề trái"
+              onClick={() => execFormat("outdent")}
+            >
+              <Outdent size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Trích dẫn (Blockquote)"
+              onClick={() => execFormat("formatBlock", "blockquote")}
+            >
+              <Quote size={15} />
+            </button>
+          </div>
+
+          {/* Generic Inserts */}
+          <div className={c("toolGroup")}>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Chèn bảng"
+              onClick={handleInsertTable}
+            >
+              <Table2 size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Đường phân cách"
+              onClick={() => execFormat("insertHorizontalRule")}
+            >
+              <Minus size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Chèn liên kết"
+              onClick={() => notify("Mockup: Mở hộp thoại chèn Hyperlink")}
+            >
+              <Link2 size={15} />
+            </button>
+            <button
+              type="button"
+              className={c("toolBtn")}
+              title="Chèn hình ảnh"
+              onClick={() => notify("Mockup: Mở hộp thoại tải/chèn hình ảnh")}
+            >
+              <ImageIcon size={15} />
+            </button>
+          </div>
+
+          {/* Custom Grammar Blocks */}
+          <div className={c("toolGroup")}>
+            <button
+              type="button"
+              className={c("insertGrammarBtn")}
+              title="Chèn khối Công thức ngữ pháp"
+              onClick={handleInsertFormula}
+            >
+              <Sparkles size={13} />
+              Công thức
+            </button>
+            <button
+              type="button"
+              className={c("insertGrammarBtn")}
+              title="Chèn khối Ví dụ Anh – Việt"
+              onClick={handleInsertExample}
+            >
+              <BookOpen size={13} />
+              Ví dụ
+            </button>
+            <button
+              type="button"
+              className={c("insertGrammarBtn")}
+              title="Chèn khối Ghi chú (Note)"
+              onClick={handleInsertNote}
+            >
+              <StickyNote size={13} />
+              Ghi chú
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 3. WORKSPACE: DOCUMENT SHEET + METADATA PANEL */}
+      <div className={c("workspace")}>
+        {activeMode === "document" ? (
+          <div className={c("paperWrap")} style={{ flexDirection: "column", alignItems: "center", gap: 12 }}>
+            {/* Section Tabs Bar (đồng bộ 1:1 với trang học /grammar/:stt) */}
+            <div className="bunary-doc-container">
+              <div className="bunary-section-tabs" style={{ position: "static" }}>
+                {sections.map((sec, idx) => (
+                  <button
+                    key={sec.key || idx}
+                    type="button"
+                    onClick={() => handleSwitchSection(idx)}
+                    className={`bunary-section-tab ${
+                      activeSecIdx === idx ? "bunary-section-tab-active" : ""
+                    }`}
+                  >
+                    {sec.title || `Phần ${idx + 1}`}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleAddSection}
+                  className="bunary-section-tab"
+                  style={{ color: "#059669", background: "#ecfdf5" }}
+                >
+                  + Thêm phần
+                </button>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  background: "#ffffff",
+                  border: "1px solid #e5e7eb",
+                  borderRadius: 10,
+                  padding: "8px 12px",
+                }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 600, color: "#6b7280", whiteSpace: "nowrap" }}>
+                  Tên tab / khung:
+                </span>
+                <input
+                  type="text"
+                  className={c("fieldInput")}
+                  value={sections[activeSecIdx]?.title || ""}
+                  onChange={(e) => handleSectionTitleChange(e.target.value)}
+                  placeholder="VD: 1. Khái niệm và cách dùng"
+                />
+                {sections.length > 1 && (
+                  <button
+                    type="button"
+                    className={c("btnSecondary")}
+                    style={{ color: "#e11d48", borderColor: "#fecdd3" }}
+                    onClick={() => handleRemoveSection(activeSecIdx)}
+                  >
+                    Xóa phần
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div
+              ref={editorRef}
+              className={`${c("paperSheet")} bunary-doc-paper`}
+              contentEditable
+              suppressContentEditableWarning
+              onInput={() => setSaveState("Chưa lưu thay đổi...")}
+            />
+          </div>
+        ) : activeMode === "json" ? (
+          <div className={c("exercisesPanel")}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
+                  Chỉnh sửa trực tiếp JSON (sections → blocks)
+                </h2>
+                <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#6b7280" }}>
+                  Sửa trực tiếp ở đây rồi bấm <strong>Lưu bài học</strong> hoặc chuyển về tab Soạn tài liệu.
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className={c("btnSecondary")}
+                  onClick={handleFormatJson}
+                >
+                  Format JSON
+                </button>
+                <button
+                  type="button"
+                  className={c("btnPrimary")}
+                  onClick={handleApplyJson}
+                >
+                  Áp dụng JSON
+                </button>
+              </div>
+            </div>
+
+            {jsonError && (
+              <div
+                style={{
+                  background: "#fff1f2",
+                  border: "1px solid #fecdd3",
+                  color: "#be123c",
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                }}
+              >
+                Lỗi JSON: {jsonError}
+              </div>
+            )}
+
+            <textarea
+              value={jsonDraft}
+              onChange={(e) => {
+                setJsonDraft(e.target.value);
+                setSaveState("Chưa lưu thay đổi...");
+                if (jsonError) setJsonError("");
+              }}
+              spellCheck={false}
+              style={{
+                width: "100%",
+                minHeight: 540,
+                background: "#0f172a",
+                color: "#a7f3d0",
+                padding: 16,
+                borderRadius: 10,
+                border: jsonError ? "1px solid #f43f5e" : "1px solid #1e293b",
+                fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+                fontSize: 12.5,
+                lineHeight: 1.55,
+                resize: "vertical",
+                outline: "none",
+              }}
+            />
+          </div>
+        ) : (
+          /* SEPARATED EXERCISES TAB */
+          <div className={c("exercisesPanel")}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
+                  Ngân hàng bài tập của bài học
+                </h2>
+                <p style={{ margin: "3px 0 0", fontSize: 13, color: "#6b7280" }}>
+                  Quản lý tách biệt khỏi nội dung Rich Text để dễ chấm điểm và
+                  lưu tiến độ.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={c("btnPrimary")}
+                onClick={() => notify("Mockup: Thêm câu hỏi mới")}
+              >
+                <Plus size={14} /> Thêm câu hỏi
+              </button>
+            </div>
+
+            <div className={c("exerciseItem")}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
+                Câu 1 • Trắc nghiệm (MCQ)
+              </div>
+              <div style={{ fontWeight: 600 }}>
+                My sister ______ English at a high school.
+              </div>
+              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
+                Đáp án đúng: teaches
+              </div>
+            </div>
+
+            <div className={c("exerciseItem")}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
+                Câu 2 • Điền từ (Fill-in-the-blank)
+              </div>
+              <div style={{ fontWeight: 600 }}>
+                He usually ______ his homework before dinner. (do)
+              </div>
+              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
+                Đáp án đúng: does
+              </div>
+            </div>
+
+            <div className={c("exerciseItem")}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
+                Câu 3 • Ghép câu (Word Ordering)
+              </div>
+              <div style={{ fontWeight: 600 }}>
+                What time does the class start?
+              </div>
+            </div>
+
+            <div className={c("exerciseItem")}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "#4f46e5" }}>
+                Câu 4 • Tìm lỗi sai (Error Spotting)
+              </div>
+              <div style={{ fontWeight: 600 }}>
+                She [don&apos;t like] drinking black coffee in the morning.
+              </div>
+              <div style={{ fontSize: 12.5, color: "#6b7280" }}>
+                Sửa thành: doesn&apos;t like
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* RIGHT METADATA PANEL */}
+        {showMeta && (
+          <aside className={c("metaSidebar")}>
+            <h3 className={c("metaHeading")}>Thông tin bài học</h3>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Tên bài học</label>
+              <input
+                className={c("fieldInput")}
+                value={meta.title}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, title: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Slug</label>
+              <input
+                className={c("fieldInput")}
+                value={meta.slug}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, slug: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Mô tả ngắn</label>
+              <textarea
+                rows={3}
+                className={c("fieldTextarea")}
+                value={meta.description}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, description: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Cấp độ (CEFR)</label>
+              <select
+                className={c("fieldInput")}
+                value={meta.level}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, level: e.target.value }))
+                }
+              >
+                <option value="A0–A1">A0–A1</option>
+                <option value="A1–A2">A1–A2</option>
+                <option value="A2–B1">A2–B1</option>
+                <option value="B1–B2">B1–B2</option>
+                <option value="B2–C1">B2–C1</option>
+                <option value="C1–C2">C1–C2</option>
+              </select>
+            </div>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Chuyên đề / Bộ sưu tập</label>
+              <input
+                className={c("fieldInput")}
+                value={meta.category}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, category: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className={c("field")}>
+              <label className={c("fieldLabel")}>Trạng thái xuất bản</label>
+              <select
+                className={c("fieldInput")}
+                value={meta.status}
+                onChange={(e) =>
+                  setMeta((m) => ({ ...m, status: e.target.value }))
+                }
+              >
+                <option value="PUBLISHED">Published (Đang hiển thị)</option>
+                <option value="DRAFT">Draft (Bản nháp)</option>
+              </select>
+            </div>
+
+            <div className={c("schemaBadge")}>
+              <strong>Schema:</strong> Tiptap JSON <code>v1.0</code>
+              <br />
+              Custom nodes: Formula, Example, Note
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {toastMsg && <div className={c("toast")}>{toastMsg}</div>}
+    </div>
+  );
+}
+
+export default GrammarEditorMockup;

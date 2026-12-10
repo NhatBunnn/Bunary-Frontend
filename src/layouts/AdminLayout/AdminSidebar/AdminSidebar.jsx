@@ -4,6 +4,7 @@ import {
   faChartBar,
   faUsers,
   faBookOpen,
+  faGraduationCap,
   faStore,
   faCreditCard,
   faTrophy,
@@ -27,6 +28,7 @@ const menuGroups = [
       { label: "Tổng quan", icon: faChartBar, path: "/admin" },
       { label: "Người dùng", icon: faUsers, path: "/admin/user" },
       { label: "Bộ từ vựng", icon: faBookOpen, path: "/admin/wordset" },
+      { label: "Ngữ pháp", icon: faGraduationCap, path: "/admin/grammar" },
     ],
   },
   {

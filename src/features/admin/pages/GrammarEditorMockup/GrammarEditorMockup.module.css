@@ -1,0 +1,545 @@
+.editorShell {
+  min-height: calc(100vh - 56px);
+  background: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Studio Header */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.backBtn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.backBtn:hover {
+  background: #f9fafb;
+  color: #111827;
+}
+
+.docTitleGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.docTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.saveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+}
+
+.modeTabs {
+  display: inline-flex;
+  background: #f3f4f6;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+
+.modeTab {
+  padding: 5px 14px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.modeTabActive {
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnSecondary {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btnSecondary:hover {
+  background: #f9fafb;
+}
+
+.btnPrimary {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: none;
+  background: #111827;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.btnPrimary:hover {
+  background: #1f2937;
+}
+
+/* Formatting Toolbar */
+.toolbar {
+  position: sticky;
+  top: 55px;
+  z-index: 25;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.toolGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+  margin-right: 4px;
+  border-right: 1px solid #e5e7eb;
+}
+
+.toolGroup:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+.toolSelect {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.toolBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #4b5563;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.toolBtn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.insertGrammarBtn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.insertGrammarBtn:hover {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: #4338ca;
+}
+
+/* Main Workspace */
+.workspace {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  padding: 28px 20px 64px;
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* White Document Paper */
+.paperWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.paperSheet {
+  width: 100%;
+  max-width: 790px;
+  min-height: 760px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  padding: 48px 56px;
+  color: #111827;
+  font-size: 15px;
+  line-height: 1.75;
+  outline: none;
+}
+
+.paperSheet h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 14px;
+  line-height: 1.3;
+}
+
+.paperSheet h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+  margin: 24px 0 10px;
+  line-height: 1.35;
+}
+
+.paperSheet h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 18px 0 8px;
+}
+
+.paperSheet p {
+  margin: 0 0 12px;
+}
+
+.paperSheet ul,
+.paperSheet ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.paperSheet blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 3px solid #cbd5e1;
+  background: #f8fafc;
+  color: #475569;
+  font-style: italic;
+}
+
+.paperSheet table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13.5px;
+}
+
+.paperSheet th,
+.paperSheet td {
+  border: 1px solid #e5e7eb;
+  padding: 9px 12px;
+  text-align: left;
+}
+
+.paperSheet th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+}
+
+.paperSheet hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 22px 0;
+}
+
+/* Custom Grammar Nodes inside Document (liền mạch với văn bản) */
+.nodeFormula {
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid #e0e7ff;
+  border-left: 4px solid #4f46e5;
+  background: #f8faff;
+}
+
+.nodeLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4f46e5;
+  margin-bottom: 4px;
+}
+
+.nodeFormulaCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1e1b4b;
+}
+
+.nodeExample {
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #059669;
+  background: #fcfdfd;
+}
+
+.nodeExampleEn {
+  font-weight: 600;
+  color: #111827;
+}
+
+.nodeExampleVi {
+  font-size: 13.5px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.nodeNote {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  background: #fffbeb;
+  font-size: 14px;
+  color: #78350f;
+}
+
+/* Right Metadata Sidebar */
+.metaSidebar {
+  width: 300px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 112px;
+}
+
+.metaHeading {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.fieldInput,
+.fieldTextarea {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 13px;
+  color: #111827;
+}
+
+.fieldInput:focus,
+.fieldTextarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #6366f1;
+}
+
+.schemaBadge {
+  font-size: 11.5px;
+  color: #6b7280;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+/* Exercises Tab Panel */
+.exercisesPanel {
+  width: 100%;
+  max-width: 790px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exerciseItem {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  background: #111827;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+}
+
+@media (max-width: 1024px) {
+  .workspace {
+    flex-direction: column;
+  }
+  .metaSidebar {
+    width: 100%;
+    position: static;
+  }
+  .paperSheet {
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .topBar {
+    position: static;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topLeft {
+    width: 100%;
+  }
+  .topRight {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .docTitle {
+    max-width: 100%;
+    font-size: 13.5px;
+  }
+  .workspace {
+    padding: 12px 10px 44px;
+    gap: 14px;
+  }
+  .paperWrap {
+    width: 100%;
+  }
+  .paperSheet {
+    padding: 18px 14px;
+    min-height: auto;
+    font-size: 14px;
+  }
+  .modeTabs {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+  .modeTab {
+    flex: 1;
+    white-space: nowrap;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+}

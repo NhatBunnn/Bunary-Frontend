@@ -13,6 +13,7 @@ import {
   Camera,
   Youtube,
   CalendarCheck,
+  BookOpen,
 } from "lucide-react";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
@@ -25,6 +26,7 @@ const MENU_GROUPS = [
     items: [
       { icon: Home, label: "Trang chủ", to: "/" },
       { icon: CalendarCheck, label: "Lịch học", to: "/study-plan" },
+      { icon: BookOpen, label: "Ngữ pháp", to: "/grammar" },
       { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
       { icon: Library, label: "Bộ sưu tập", to: "/collection" },
       { icon: PlusSquare, label: "Tạo bộ thẻ", to: "/createwordset" },

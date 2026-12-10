@@ -21,6 +21,8 @@ import NotFound from "@pages/FallBack/NotFound/NotFound";
 import Forbidden from "@pages/FallBack/Forbidden/Forbidden";
 import UserDashboard from "@/features/admin/pages/UserDashboard/UserDashboard";
 import WordSetDashboard from "@/features/admin/pages/WordSetDashboard/WordSetDashboard";
+import GrammarDashboard from "@/features/admin/pages/GrammarDashboard/GrammarDashboard";
+import GrammarEditorMockup from "@/features/admin/pages/GrammarEditorMockup/GrammarEditorMockup";
 import ShopDashboard from "@/features/admin/pages/ShopDashboard/ShopDashboard";
 import PaymentDashboard from "@/features/admin/pages/PaymentDashboard/PaymentDashboard";
 import GamificationDashboard from "@/features/admin/pages/GamificationDashboard/GamificationDashboard";
@@ -45,6 +47,9 @@ import CommunityPage from "@/features/community/pages/CommunityPage";
 import YtLessonList from "@/features/ytLessons/pages/YtLessonList/YtLessonList";
 import YtLessonDetail from "@/features/ytLessons/pages/YtLessonDetail/YtLessonDetail";
 import StudyPlan from "@/features/studyPlan/pages/StudyPlan/StudyPlan";
+import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadmap";
+import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
+import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
 
 const publicRoutes = [
   // FallBack
@@ -57,6 +62,11 @@ const privateRoutes = [
   // Homepage
   { path: "/", Page: Homepage, Layout: DefaultLayout },
   { path: "/study-plan", Page: StudyPlan, Layout: DefaultLayout },
+  { path: "/grammar", Page: GrammarRoadmap, Layout: DefaultLayout },
+  { path: "/grammar/:stt", Page: GrammarDetail, Layout: DefaultLayout },
+  { path: "/grammar/:stt/practice", Page: GrammarPractice, Layout: DefaultLayout },
+  { path: "/grammar/:stt/:subId", Page: GrammarDetail, Layout: DefaultLayout },
+  { path: "/grammar/:stt/:subId/practice", Page: GrammarPractice, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
 
@@ -132,6 +142,18 @@ const adminRoutes = [
   {
     path: "/admin/wordset",
     Page: WordSetDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/grammar",
+    Page: GrammarDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/grammar/editor",
+    Page: GrammarEditorMockup,
     Layout: AdminLayout,
     roles: ["ADMIN"],
   },
