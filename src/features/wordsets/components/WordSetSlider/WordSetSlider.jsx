@@ -12,7 +12,7 @@ import Button from "@components/Button/Button";
 
 const c = classNames.bind(styles);
 
-function WordSetSlider({ className, wordSets }) {
+function WordSetSlider({ className, wordSets = [] }) {
   const [itemsPerPage, setItemsPerPage] = useState(3);
   const [currentPage, setCurrentPage] = useState(0);
   const [anim, setAnim] = useState(""); // fade-left / fade-right / fade-in

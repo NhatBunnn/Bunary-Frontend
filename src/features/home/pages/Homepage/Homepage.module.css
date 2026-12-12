@@ -1,6 +1,9 @@
 .Homepage {
   width: 100%;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   padding-bottom: 32px;
 }
 
@@ -8,21 +11,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
-  margin-top: 16px;
 }
 
 @media (max-width: 768px) {
   .topBar {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
   }
 }
 
 @media (max-width: 576px) {
   .Homepage {
+    gap: 16px;
     padding-bottom: 24px;
   }
 }

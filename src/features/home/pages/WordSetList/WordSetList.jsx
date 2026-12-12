@@ -35,67 +35,72 @@ function WordSetList() {
     });
   };
 
+  const currentPage = (pagination?.currentPage ?? 0) + 1;
+  const totalPages = pagination?.totalPages ?? 1;
+
   return (
     <div className={c("wordSetList")}>
       <Tabs />
       <TitleSection title="Bộ từ vựng phổ biến" />
 
       <FilterBar
-        className="mb-3"
+        className={c("filterBar")}
         queryParams={Object.fromEntries(searchParams)}
         updateSearchParams={updateSearchParams}
       />
 
-      <div className="row">
+      <div className={c("grid")}>
         {wordSetList.map((d, i) => (
-          <div className="col-4 mb-3" key={d.id || i}>
+          <div className={c("gridItem")} key={d.id || i}>
             <WordSet wordSet={d} index={i} size="large" author={d.author} />
           </div>
         ))}
       </div>
 
       {/* Pagination */}
-      <div className="pagination d-flex justify-content-center">
-        <ul className="pagination">
-          <li className="page-item">
-            <button
-              className="page-link"
-              onClick={() => updateSearchParams({ page: 1 })}
-            >
-              Trang đầu
-            </button>
-          </li>
-
-          {getPaginationPages(
-            pagination.currentPage + 1,
-            pagination.totalPages
-          ).map((page, i) => (
-            <li className="page-item" key={i}>
-              {page === "..." ? (
-                <span className="page-link">...</span>
-              ) : (
-                <button
-                  className="page-link"
-                  onClick={() => updateSearchParams({ page })}
-                >
-                  {page}
-                </button>
-              )}
+      {totalPages > 1 && (
+        <div className={c("paginationWrap")}>
+          <ul className="pagination mb-0">
+            <li className={`page-item ${currentPage <= 1 ? "disabled" : ""}`}>
+              <button
+                className="page-link"
+                onClick={() => updateSearchParams({ page: 1 })}
+                disabled={currentPage <= 1}
+              >
+                Trang đầu
+              </button>
             </li>
-          ))}
 
-          <li className="page-item">
-            <button
-              className="page-link"
-              onClick={() =>
-                updateSearchParams({ page: pagination.totalPages })
-              }
-            >
-              Cuối
-            </button>
-          </li>
-        </ul>
-      </div>
+            {getPaginationPages(currentPage, totalPages).map((page, i) => (
+              <li
+                className={`page-item ${page === currentPage ? "active" : ""}`}
+                key={i}
+              >
+                {page === "..." ? (
+                  <span className="page-link">...</span>
+                ) : (
+                  <button
+                    className="page-link"
+                    onClick={() => updateSearchParams({ page })}
+                  >
+                    {page}
+                  </button>
+                )}
+              </li>
+            ))}
+
+            <li className={`page-item ${currentPage >= totalPages ? "disabled" : ""}`}>
+              <button
+                className="page-link"
+                onClick={() => updateSearchParams({ page: totalPages })}
+                disabled={currentPage >= totalPages}
+              >
+                Cuối
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

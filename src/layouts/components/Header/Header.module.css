@@ -1,10 +1,15 @@
 /* Common */
 .header {
   height: 63px;
-  background-color: none;
-  box-shadow: var(--box-shadow-primary);
+  background-color: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
   position: fixed;
-  z-index: 10;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
 }
 
 /* toggle */
@@ -39,12 +44,54 @@
   background-color: var(--color-white);
   position: absolute;
   right: 0;
-  top: 46px;
-  border-radius: var(--radius-medium);
-  box-shadow: var(--box-shadow-primary);
-  z-index: 100;
-  min-width: 240px;
+  top: 48px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  z-index: 110;
+  min-width: 248px;
   max-width: calc(100vw - 24px);
+}
+
+.dropdown-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdown-content hr {
+  margin: 6px 0;
+  border-color: #eef2f6;
+  opacity: 1;
+}
+
+.personal-page,
+.setting,
+.theme,
+.logout {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1e293b;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+}
+
+.personal-page:hover,
+.setting:hover {
+  background-color: #f1f5f9;
+  color: #0284c7;
+}
+
+.logout {
+  color: #dc2626;
+  font-weight: 500;
+}
+
+.logout:hover {
+  background-color: #fef2f2;
 }
 
 .info {
@@ -155,13 +202,12 @@
 @media (max-width: 576px) {
   .streakBadge,
   .crystalBadge,
-  .storeIcon,
-  .notifyWrap {
+  .storeIcon {
     display: none;
   }
 
   .logged-in {
-    gap: 0;
+    gap: 6px;
   }
 
   .mobileOnly {

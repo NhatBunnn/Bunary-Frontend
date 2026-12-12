@@ -1,22 +1,44 @@
-.background{
-    background-color: var(--background-backdrop);
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.background {
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
 }
 
-.confirmDialog{
-    background-color: var(--color-white);
-    max-width: 350px;
-    border-radius: var(--radius-large);
-    overflow: hidden;
+.confirmDialog {
+  background-color: var(--color-white);
+  width: 100%;
+  max-width: 390px;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
 }
 
-.header{
-    background-color: rgb(255, 40, 40);
-    font-size: var(--font-size-title);
-    color: #fff;
+.header {
+  padding: 14px 18px;
+  background-color: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  font-size: 16px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.desc {
+  padding: 16px 18px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.action {
+  padding: 12px 18px 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
 }

@@ -56,10 +56,11 @@ function DefaultLayout({ children }) {
           collapsed={collapsed}
           className={isBunSnap ? "d-none d-md-flex" : "d-none d-sm-flex"}
         />
-        <div className={c("row", "overflow-auto", "flex-grow-1", "mx-1", "mx-sm-2", "mainContent")}>
-          {children}
-        </div>
-        <div style={{ flex: " 0 0 217px" }} className="d-none d-xl-block" />
+        <main className={c("mainContent", { bunSnapMain: isBunSnap })}>
+          <div className={c("mainInner", { bunSnapInner: isBunSnap })}>
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

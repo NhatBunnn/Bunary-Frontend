@@ -2,7 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Image, Images } from "../../../assets/images";
 import styles from "./Header.module.css";
 import classNames from "classnames/bind";
-import { faBars, faStore } from "@fortawesome/free-solid-svg-icons";
+import { faBars } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../../components/Button/Button";
@@ -64,7 +64,18 @@ function Header({ onMenuClick, onRankingMenu }) {
   }, []);
 
   if (loadingUser) {
-    return <Loading />;
+    return (
+      <header
+        className={c(
+          "container-fluid",
+          "header",
+          "d-flex",
+          "align-items-center",
+          "justify-content-between",
+          "px-2 px-sm-4"
+        )}
+      />
+    );
   }
 
   // Toggle Drop-Down
@@ -143,9 +154,6 @@ function Header({ onMenuClick, onRankingMenu }) {
               </span>
             </Link>
 
-            <Link to="/store" className={c("icon", "storeIcon", "link-no-style")} title="Cửa hàng Crystal">
-              <FontAwesomeIcon icon={faStore} />
-            </Link>
             <div className={c("chatInboxWrap")}>
               <ChatInbox />
             </div>
@@ -206,13 +214,6 @@ function Header({ onMenuClick, onRankingMenu }) {
                     >
                       <span>Chuỗi học</span>
                       <span style={{ color: "#c2410c", fontWeight: 600 }}>🔥 {streak}</span>
-                    </Link>
-                    <Link
-                      to="/notifications"
-                      className={c("personal-page", "link-no-style", "mobileOnly")}
-                      onClick={() => setOpenDropDown(false)}
-                    >
-                      Thông báo
                     </Link>
                     <hr />
                     <div className={c("theme")}>Sáng</div>

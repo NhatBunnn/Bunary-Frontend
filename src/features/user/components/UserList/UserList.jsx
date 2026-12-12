@@ -24,7 +24,15 @@ function UserList() {
     }
   };
 
-  if (loading) return <>Loading....</>;
+  if (loading) {
+    return (
+      <div className={c("container")} style={{ display: "flex", gap: "12px", overflow: "hidden", padding: "8px 0" }}>
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="shimmer" style={{ width: 200, height: 110, flexShrink: 0, borderRadius: 12 }} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={c("container")}>
@@ -33,8 +41,8 @@ function UserList() {
       </button>
       <div className={c("userList")} ref={scrollRef}>
         {userList.map((d, i) =>
-          d.id === user.id ? null : (
-            <FriendCard openChatWindow={openChatWindow} key={i} user={d} />
+          d.id === user?.id ? null : (
+            <FriendCard openChatWindow={openChatWindow} key={d.id || i} user={d} />
           )
         )}
       </div>

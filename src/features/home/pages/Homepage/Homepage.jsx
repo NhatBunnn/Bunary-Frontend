@@ -29,7 +29,6 @@ function Homepage() {
       <TitleSection
         icon={faVideo}
         title="Học qua video"
-        onTop={true}
         subtitle="Learn English through videos"
       >
         <Button
@@ -43,7 +42,6 @@ function Homepage() {
       <TitleSection
         icon={faFire}
         title="Phổ biến nhất"
-        onTop={true}
         subtitle="What others are learning"
       >
         <Button
@@ -57,7 +55,6 @@ function Homepage() {
       <TitleSection
         icon={faStar}
         title="Mới nhất"
-        onTop={true}
         subtitle="What others are learning"
       >
         <Button
@@ -70,7 +67,6 @@ function Homepage() {
       <WordSetList initialSort="createdAt,desc" />
       <TitleSection
         title="Gợi ý bạn bè"
-        onTop={true}
         subtitle="What others are learning"
       />
       <UserList />

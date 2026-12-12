@@ -100,7 +100,12 @@ function MenuSidebar({ collapsed, className, onClose }) {
               )}
 
               {group.items.map((item) => {
-                const isActive = item.to && item.to === location.pathname;
+                const isActive =
+                  item.to &&
+                  (item.to === "/"
+                    ? location.pathname === "/"
+                    : location.pathname === item.to ||
+                      location.pathname.startsWith(item.to + "/"));
                 return (
                   <Link
                     key={item.label}
