@@ -395,6 +395,7 @@ function GrammarEditorMockup() {
   };
 
   const handleSwitchMode = (mode) => {
+    if (mode === activeMode) return;
     let latestSections = sections;
     if (activeMode === "document" && mode !== "document") {
       latestSections = syncCurrentEditorToSections();
@@ -589,15 +590,21 @@ function GrammarEditorMockup() {
         <div className={c("modeTabs")}>
           <button
             type="button"
-            onClick={() =>
-              handleSwitchMode(activeMode === "json" ? "json" : "document")
-            }
+            onClick={() => handleSwitchMode("document")}
             className={c("modeTab", {
-              modeTabActive:
-                activeMode === "document" || activeMode === "json",
+              modeTabActive: activeMode === "document",
             })}
           >
             Soạn tài liệu
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchMode("json")}
+            className={c("modeTab", {
+              modeTabActive: activeMode === "json",
+            })}
+          >
+            JSON
           </button>
           <button
             type="button"
@@ -938,7 +945,7 @@ function GrammarEditorMockup() {
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span style={{ fontSize: 12.5, fontWeight: 700, color: "#3730a3", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      <Sparkles size={14} /> AI Tự sinh Lý thuyết chuẩn (Gemini) — 4–5 phần theo mẫu blocks
+                      <Sparkles size={14} /> AI Tự sinh Lý thuyết chuẩn (Gemini) — số phần linh hoạt theo từng bài
                     </span>
                     <button
                       type="button"
@@ -1054,6 +1061,13 @@ function GrammarEditorMockup() {
                   onClick={handleApplyJson}
                 >
                   Áp dụng JSON
+                </button>
+                <button
+                  type="button"
+                  className={c("btnSecondary")}
+                  onClick={() => handleSwitchMode("document")}
+                >
+                  Quay lại Soạn tài liệu
                 </button>
               </div>
             </div>

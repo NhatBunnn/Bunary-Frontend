@@ -61,6 +61,7 @@ function DefaultLayout({ children }) {
             {children}
           </div>
         </main>
+        <div style={{ flex: "0 0 217px" }} className="d-none d-xl-block" />
       </div>
     </div>
   );

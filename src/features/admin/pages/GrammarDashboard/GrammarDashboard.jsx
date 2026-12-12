@@ -779,7 +779,7 @@ function GrammarDashboard() {
                               <Sparkles size={15} /> AI Tự sinh Lý thuyết chuẩn (Gemini)
                             </strong>
                             <div style={{ fontSize: 12, color: "#4b5563", marginTop: 2 }}>
-                              Tự động tạo 4–5 phần (Khái niệm, Bản chất, Công thức, Dấu hiệu, Cách dùng) theo cấu trúc block (paragraph, heading, example, table, note, divider).
+                              Tự động tạo số phần lý thuyết phù hợp với từng bài (linh hoạt theo chủ điểm, không cố định số phần) theo cấu trúc block (paragraph, heading, example, table, note, divider).
                             </div>
                           </div>
                           <button
