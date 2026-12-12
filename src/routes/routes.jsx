@@ -51,9 +51,11 @@ import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadm
 import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
 import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
 import DictionaryPage from "@/features/dictionary/pages/DictionaryPage/DictionaryPage";
+import HomePreviewPage from "@/features/homePreview/pages/HomePreviewPage";
 
 const publicRoutes = [
   // FallBack
+  { path: "/home-preview", Page: HomePreviewPage },
   { path: "/*", Page: NotFound },
   { path: "/404", Page: NotFound },
   { path: "/403", Page: Forbidden },
