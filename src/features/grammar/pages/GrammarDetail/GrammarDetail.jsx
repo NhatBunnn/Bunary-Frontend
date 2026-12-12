@@ -133,6 +133,16 @@ function GrammarBlockRenderer({ block, onSpeak }) {
           </tbody>
         </table>
       );
+    case "divider":
+      return (
+        <hr
+          style={{
+            border: 0,
+            borderTop: "1px solid #e5e7eb",
+            margin: "20px 0",
+          }}
+        />
+      );
     default:
       return null;
   }

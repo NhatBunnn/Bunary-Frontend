@@ -17,6 +17,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  Loader2,
   Minus,
   Outdent,
   Palette,
@@ -36,6 +37,8 @@ import { bindClass } from "@/utils/classnames";
 import { getCollectionByStt, upsertCollection } from "@/features/grammar/data/grammarStore";
 import {
   fetchGrammarCollectionDetail,
+  generateAdminGrammarExercises,
+  generateAdminGrammarTheory,
   saveAdminGrammarCollection,
 } from "@/features/grammar/services/grammarApi";
 import {
@@ -101,6 +104,14 @@ function GrammarEditorMockup() {
   );
   const [showCanonicalJson, setShowCanonicalJson] = useState(false);
   const [canonicalJsonText, setCanonicalJsonText] = useState("");
+  const [showAiTheoryBar, setShowAiTheoryBar] = useState(false);
+  const [aiTheoryLoading, setAiTheoryLoading] = useState(false);
+  const [aiTheoryPrompt, setAiTheoryPrompt] = useState("");
+  const [showAiExBar, setShowAiExBar] = useState(false);
+  const [aiExLoading, setAiExLoading] = useState(false);
+  const [aiExCount, setAiExCount] = useState(10);
+  const [aiExPrompt, setAiExPrompt] = useState("");
+  const [aiExAppend, setAiExAppend] = useState(false);
 
   // Metadata tách biệt hoàn toàn khỏi nội dung tài liệu
   const [meta, setMeta] = useState(() => ({
@@ -219,6 +230,110 @@ function GrammarEditorMockup() {
       prev.map((sec, i) => (i === activeSecIdx ? { ...sec, title: val } : sec))
     );
     setSaveState("Chưa lưu thay đổi...");
+  };
+
+  const handleAiGenerateTheory = async () => {
+    const topicVi = (meta.title || targetLesson?.vi || "").trim();
+    const topicEn = (targetLesson?.en || "").trim();
+    if (!topicVi && !topicEn) {
+      notify("Vui lòng nhập Tên bài học trước khi dùng AI.");
+      return;
+    }
+    setAiTheoryLoading(true);
+    try {
+      const res = await generateAdminGrammarTheory({
+        topicEn,
+        topicVi,
+        level: meta.level || "A1-B1",
+        formula: targetLesson?.formula || "",
+        extraPrompt: aiTheoryPrompt,
+      });
+      const rawSecs = res?.sections || [];
+      if (!rawSecs.length) {
+        notify("AI không trả về dữ liệu lý thuyết hợp lệ.");
+        return;
+      }
+      const nextSections = rawSecs.map((s, idx) => ({
+        key: s.key || `part-${idx + 1}`,
+        badge: s.badge || `Phần ${idx + 1}`,
+        title: s.title || `Phần ${idx + 1}`,
+        summary: s.summary || "",
+        items: Array.isArray(s.blocks)
+          ? s.blocks
+          : Array.isArray(s.items)
+          ? s.items
+          : [],
+      }));
+      setSections(nextSections);
+      setActiveSecIdx(0);
+      if (editorRef.current) {
+        editorRef.current.innerHTML = blocksToHtml(nextSections[0]?.items || []);
+      }
+      if (activeMode === "json") {
+        setJsonDraft(sectionsToJsonString(nextSections));
+        setJsonError("");
+      }
+      if (!meta.description?.trim() && res.intro) {
+        setMeta((m) => ({ ...m, description: res.intro }));
+      }
+      setSaveState("Chưa lưu thay đổi...");
+      setShowAiTheoryBar(false);
+      notify(`AI đã sinh ${nextSections.length} phần lý thuyết chuẩn!`);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Lỗi gọi AI sinh lý thuyết";
+      notify(msg);
+    } finally {
+      setAiTheoryLoading(false);
+    }
+  };
+
+  const handleAiGenerateExercises = async () => {
+    const topicVi = (meta.title || targetLesson?.vi || "").trim();
+    const topicEn = (targetLesson?.en || "").trim();
+    if (!topicVi && !topicEn) {
+      notify("Vui lòng nhập Tên bài học trước khi dùng AI.");
+      return;
+    }
+    setAiExLoading(true);
+    try {
+      const res = await generateAdminGrammarExercises({
+        topicEn,
+        topicVi,
+        level: meta.level || "A1-B1",
+        formula: targetLesson?.formula || "",
+        count: aiExCount,
+        extraPrompt: aiExPrompt,
+      });
+      const generated = res?.canonicalExercises || [];
+      if (!generated.length) {
+        notify("AI không trả về câu hỏi nào.");
+        return;
+      }
+      setCanonicalExercises((prev) => {
+        const base = aiExAppend ? prev : [];
+        return [
+          ...base,
+          ...generated.map((item, idx) => ({
+            ...item,
+            id: `q_${base.length + idx + 1}`,
+          })),
+        ];
+      });
+      setSaveState("Chưa lưu thay đổi...");
+      setShowAiExBar(false);
+      notify(`AI đã sinh ${generated.length} câu bài tập chuẩn!`);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Lỗi gọi AI sinh bài tập";
+      notify(msg);
+    } finally {
+      setAiExLoading(false);
+    }
   };
 
   const sectionsToJsonString = (secs) =>
@@ -781,16 +896,78 @@ function GrammarEditorMockup() {
                 >
                   + Thêm phần
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleSwitchMode("json")}
-                  className="bunary-section-tab"
-                  style={{ marginLeft: "auto", color: "#4f46e5", background: "#eef2ff" }}
-                >
-                  <Code2 size={13} style={{ marginRight: 4, display: "inline" }} />
-                  JSON (sections → blocks)
-                </button>
+                <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAiTheoryBar((v) => !v)}
+                    className="bunary-section-tab"
+                    style={{
+                      color: "#ffffff",
+                      background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                  >
+                    <Sparkles size={13} />
+                    AI Sinh lý thuyết
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchMode("json")}
+                    className="bunary-section-tab"
+                    style={{ color: "#4f46e5", background: "#eef2ff" }}
+                  >
+                    <Code2 size={13} style={{ marginRight: 4, display: "inline" }} />
+                    JSON (sections → blocks)
+                  </button>
+                </div>
               </div>
+
+              {showAiTheoryBar && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                    background: "linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%)",
+                    border: "1px solid #c7d2fe",
+                    borderRadius: 10,
+                    padding: "10px 12px",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: "#3730a3", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <Sparkles size={14} /> AI Tự sinh Lý thuyết chuẩn (Gemini) — 4–5 phần theo mẫu blocks
+                    </span>
+                    <button
+                      type="button"
+                      className={c("btnPrimary")}
+                      disabled={aiTheoryLoading}
+                      onClick={handleAiGenerateTheory}
+                      style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                      {aiTheoryLoading ? (
+                        <>
+                          <Loader2 size={14} className="animate-spin" /> Đang sinh...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={14} /> Sinh ngay
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    className={c("fieldInput")}
+                    placeholder="Ghi chú thêm cho AI (tùy chọn, VD: Tập trung phân biệt cấu trúc, thêm bảng ví dụ...)"
+                    value={aiTheoryPrompt}
+                    onChange={(e) => setAiTheoryPrompt(e.target.value)}
+                    disabled={aiTheoryLoading}
+                  />
+                </div>
+              )}
 
               <div
                 style={{
@@ -846,7 +1023,24 @@ function GrammarEditorMockup() {
                   Sửa trực tiếp ở đây rồi bấm <strong>Lưu bài học</strong> hoặc chuyển về tab Soạn tài liệu.
                 </p>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className={c("btnPrimary")}
+                  disabled={aiTheoryLoading}
+                  onClick={handleAiGenerateTheory}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)" }}
+                >
+                  {aiTheoryLoading ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Đang sinh...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles size={14} /> AI Sinh lý thuyết
+                    </>
+                  )}
+                </button>
                 <button
                   type="button"
                   className={c("btnSecondary")}
@@ -924,7 +1118,15 @@ function GrammarEditorMockup() {
                   Lưu mảng câu gốc để tự sinh cả 5 chế độ: Hỗn hợp, Trắc nghiệm, Sửa lỗi, Điền từ, Sắp xếp câu.
                 </p>
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className={c("btnPrimary")}
+                  style={{ background: "linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)", display: "inline-flex", alignItems: "center", gap: 5 }}
+                  onClick={() => setShowAiExBar((v) => !v)}
+                >
+                  <Sparkles size={14} /> AI Sinh bài tập
+                </button>
                 <button
                   type="button"
                   className={c("btnSecondary")}
@@ -961,6 +1163,75 @@ function GrammarEditorMockup() {
                 </button>
               </div>
             </div>
+
+            {showAiExBar && (
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                  background: "linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%)",
+                  border: "1px solid #c7d2fe",
+                  borderRadius: 10,
+                  padding: "12px 14px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#3730a3", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <Sparkles size={14} /> AI Tự sinh Bộ câu hỏi gốc chuẩn (Gemini)
+                  </span>
+                  <button
+                    type="button"
+                    className={c("btnPrimary")}
+                    disabled={aiExLoading}
+                    onClick={handleAiGenerateExercises}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                  >
+                    {aiExLoading ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" /> Đang sinh...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={14} /> Sinh bài tập
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <select
+                    className={c("fieldInput")}
+                    style={{ width: 110 }}
+                    value={aiExCount}
+                    onChange={(e) => setAiExCount(Number(e.target.value))}
+                    disabled={aiExLoading}
+                  >
+                    <option value={5}>5 câu</option>
+                    <option value={10}>10 câu</option>
+                    <option value={15}>15 câu</option>
+                    <option value={20}>20 câu</option>
+                  </select>
+                  <input
+                    type="text"
+                    className={c("fieldInput")}
+                    style={{ flex: 1, minWidth: 220 }}
+                    placeholder="Ghi chú thêm cho AI (tùy chọn, VD: Tập trung câu phủ định, nghi vấn, bẫy hay sai...)"
+                    value={aiExPrompt}
+                    onChange={(e) => setAiExPrompt(e.target.value)}
+                    disabled={aiExLoading}
+                  />
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#374151", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={aiExAppend}
+                      onChange={(e) => setAiExAppend(e.target.checked)}
+                      disabled={aiExLoading}
+                    />
+                    Nối thêm vào danh sách cũ
+                  </label>
+                </div>
+              </div>
+            )}
 
             <div
               className={c("exerciseItem")}

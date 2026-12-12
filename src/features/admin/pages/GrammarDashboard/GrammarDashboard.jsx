@@ -8,9 +8,11 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  Loader2,
   Plus,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,6 +29,8 @@ import {
 import {
   createAdminGrammarCollection,
   fetchAdminGrammarCollections,
+  generateAdminGrammarExercises,
+  generateAdminGrammarTheory,
   saveAdminGrammarCollection,
   toggleAdminGrammarPublish,
 } from "@/features/grammar/services/grammarApi";
@@ -65,6 +69,12 @@ function GrammarDashboard() {
   const [jsonDraft, setJsonDraft] = useState("");
   const [showCanonicalJson, setShowCanonicalJson] = useState(false);
   const [canonicalJsonText, setCanonicalJsonText] = useState("");
+  const [aiTheoryLoading, setAiTheoryLoading] = useState(false);
+  const [aiTheoryPrompt, setAiTheoryPrompt] = useState("");
+  const [aiExLoading, setAiExLoading] = useState(false);
+  const [aiExCount, setAiExCount] = useState(10);
+  const [aiExPrompt, setAiExPrompt] = useState("");
+  const [aiExAppend, setAiExAppend] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
 
   const notify = (msg) => {
@@ -215,12 +225,112 @@ function GrammarDashboard() {
     }));
   };
 
+  const normalizeSectionsBlocks = (sections) => {
+    if (!Array.isArray(sections)) return sections;
+    return sections.map((sec, idx) => {
+      const blocks = Array.isArray(sec.blocks) ? sec.blocks : sec.items;
+      return {
+        ...sec,
+        key: sec.key || `part${idx + 1}`,
+        badge: sec.badge || `Phần ${idx + 1}`,
+        items: Array.isArray(blocks) ? blocks : [],
+      };
+    });
+  };
+
+  const handleAiGenerateTheory = async () => {
+    if (!activeLesson) return;
+    const topicVi = (activeLesson.vi || editingCol?.vi || "").trim();
+    const topicEn = (activeLesson.en || editingCol?.en || "").trim();
+    if (!topicVi && !topicEn) {
+      notify("Vui lòng nhập Tên bài học (Tiếng Việt hoặc Tiếng Anh) trước khi dùng AI.");
+      return;
+    }
+    setAiTheoryLoading(true);
+    try {
+      const res = await generateAdminGrammarTheory({
+        topicEn,
+        topicVi,
+        level: editingCol?.level || "A1-B1",
+        formula: activeLesson.formula || "",
+        extraPrompt: aiTheoryPrompt,
+      });
+      if (!res?.sections?.length) {
+        notify("AI không trả về dữ liệu lý thuyết hợp lệ.");
+        return;
+      }
+      const normalizedSections = normalizeSectionsBlocks(res.sections);
+      updateActiveLesson((cur) => ({
+        ...cur,
+        intro: cur.intro?.trim() ? cur.intro : (res.intro || ""),
+        formula: cur.formula?.trim() ? cur.formula : (res.formula || ""),
+        sections: normalizedSections,
+      }));
+      notify(`AI đã sinh ${normalizedSections.length} phần lý thuyết chuẩn!`);
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || "Lỗi gọi AI sinh lý thuyết";
+      notify(msg);
+    } finally {
+      setAiTheoryLoading(false);
+    }
+  };
+
+  const handleAiGenerateExercises = async () => {
+    if (!activeLesson) return;
+    const topicVi = (activeLesson.vi || editingCol?.vi || "").trim();
+    const topicEn = (activeLesson.en || editingCol?.en || "").trim();
+    if (!topicVi && !topicEn) {
+      notify("Vui lòng nhập Tên bài học (Tiếng Việt hoặc Tiếng Anh) trước khi dùng AI.");
+      return;
+    }
+    setAiExLoading(true);
+    try {
+      const res = await generateAdminGrammarExercises({
+        topicEn,
+        topicVi,
+        level: editingCol?.level || "A1-B1",
+        formula: activeLesson.formula || "",
+        count: aiExCount,
+        extraPrompt: aiExPrompt,
+      });
+      const generated = res?.canonicalExercises || [];
+      if (!generated.length) {
+        notify("AI không trả về câu hỏi nào.");
+        return;
+      }
+      updateActiveLesson((cur) => {
+        const existing = aiExAppend ? (cur.canonicalExercises || []) : [];
+        const merged = [
+          ...existing,
+          ...generated.map((item, idx) => ({
+            ...item,
+            id: `q_${existing.length + idx + 1}`,
+          })),
+        ];
+        return {
+          ...cur,
+          canonicalExercises: merged,
+        };
+      });
+      notify(`AI đã sinh ${generated.length} câu bài tập chuẩn!`);
+    } catch (err) {
+      const msg = err?.response?.data?.message || err?.message || "Lỗi gọi AI sinh bài tập";
+      notify(msg);
+    } finally {
+      setAiExLoading(false);
+    }
+  };
+
   const applyJsonImport = () => {
     try {
       const parsed = JSON.parse(jsonDraft);
+      const nextSections = parsed.sections
+        ? normalizeSectionsBlocks(parsed.sections)
+        : undefined;
       updateActiveLesson((cur) => ({
         ...cur,
         ...parsed,
+        ...(nextSections ? { sections: nextSections } : {}),
         id: cur.id,
         order: cur.order,
       }));
@@ -656,10 +766,63 @@ function GrammarDashboard() {
 
                   {lessonTab === "theory" && (
                     <>
-                      {(activeLesson.sections || []).map((sec, sIdx) => (
+                      <div
+                        className={c("subBox")}
+                        style={{
+                          background: "linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%)",
+                          borderColor: "#c7d2fe",
+                        }}
+                      >
+                        <div className={c("subBoxHeader")}>
+                          <div>
+                            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#3730a3" }}>
+                              <Sparkles size={15} /> AI Tự sinh Lý thuyết chuẩn (Gemini)
+                            </strong>
+                            <div style={{ fontSize: 12, color: "#4b5563", marginTop: 2 }}>
+                              Tự động tạo 4–5 phần (Khái niệm, Bản chất, Công thức, Dấu hiệu, Cách dùng) theo cấu trúc block (paragraph, heading, example, table, note, divider).
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className={c("btnPrimary")}
+                            disabled={aiTheoryLoading}
+                            onClick={handleAiGenerateTheory}
+                            style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}
+                          >
+                            {aiTheoryLoading ? (
+                              <>
+                                <Loader2 size={14} className="animate-spin" /> Đang sinh...
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles size={14} /> AI Sinh lý thuyết
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <input
+                          className={c("input")}
+                          placeholder="Ghi chú thêm cho AI (tùy chọn, VD: Tập trung phân biệt với Thì quá khứ đơn, thêm bảng chia động từ...)"
+                          value={aiTheoryPrompt}
+                          onChange={(e) => setAiTheoryPrompt(e.target.value)}
+                          disabled={aiTheoryLoading}
+                        />
+                      </div>
+
+                      {(activeLesson.sections || []).map((sec, sIdx) => {
+                        const secBlocks = sec.blocks || sec.items || [];
+                        const isBlockFormat = secBlocks.length > 0 && Boolean(secBlocks[0]?.type);
+                        return (
                         <div key={sec.key || sIdx} className={c("subBox")}>
                           <div className={c("subBoxHeader")}>
-                            <strong>{sec.badge || `Phần ${sIdx + 1}`}</strong>
+                            <strong>
+                              {sec.badge || `Phần ${sIdx + 1}`}
+                              {isBlockFormat && (
+                                <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 600, color: "#4f46e5", background: "#eef2ff", padding: "2px 8px", borderRadius: 999 }}>
+                                  {secBlocks.length} blocks
+                                </span>
+                              )}
+                            </strong>
                             <button
                               type="button"
                               className={c("iconBtn")}
@@ -688,72 +851,101 @@ function GrammarDashboard() {
                               }))
                             }
                           />
-                          <textarea
-                            rows={2}
-                            className={c("textarea")}
-                            placeholder="Tóm tắt quy tắc..."
-                            value={sec.summary || ""}
-                            onChange={(e) =>
-                              updateActiveLesson((l) => ({
-                                ...l,
-                                sections: l.sections.map((s, i) =>
-                                  i === sIdx
-                                    ? { ...s, summary: e.target.value }
-                                    : s
-                                ),
-                              }))
-                            }
-                          />
-                          {(sec.items || [])[0] && (
-                            <div className={c("formGrid")}>
-                              <input
-                                className={c("input")}
-                                placeholder="Ví dụ Tiếng Anh"
-                                value={sec.items[0].exampleEn || ""}
-                                onChange={(e) =>
-                                  updateActiveLesson((l) => ({
-                                    ...l,
-                                    sections: l.sections.map((s, i) =>
-                                      i === sIdx
-                                        ? {
-                                            ...s,
-                                            items: s.items.map((it, j) =>
-                                              j === 0
-                                                ? { ...it, exampleEn: e.target.value }
-                                                : it
-                                            ),
-                                          }
-                                        : s
-                                    ),
-                                  }))
-                                }
-                              />
-                              <input
-                                className={c("input")}
-                                placeholder="Nghĩa Tiếng Việt"
-                                value={sec.items[0].exampleVi || ""}
-                                onChange={(e) =>
-                                  updateActiveLesson((l) => ({
-                                    ...l,
-                                    sections: l.sections.map((s, i) =>
-                                      i === sIdx
-                                        ? {
-                                            ...s,
-                                            items: s.items.map((it, j) =>
-                                              j === 0
-                                                ? { ...it, exampleVi: e.target.value }
-                                                : it
-                                            ),
-                                          }
-                                        : s
-                                    ),
-                                  }))
-                                }
-                              />
+                          {isBlockFormat ? (
+                            <div style={{ display: "flex", flexDirection: "column", gap: 6, background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: 8, padding: "8px 10px", fontSize: 12, color: "#374151" }}>
+                              {secBlocks.slice(0, 5).map((blk, bIdx) => (
+                                <div key={bIdx} style={{ display: "flex", gap: 6, alignItems: "baseline" }}>
+                                  <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#6366f1", minWidth: 64 }}>
+                                    [{blk.type}]
+                                  </span>
+                                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                    {blk.type === "example"
+                                      ? `${blk.en || ""} — ${blk.vi || ""}`
+                                      : blk.type === "table"
+                                      ? `Bảng (${(blk.headers || []).join(" | ")}) · ${(blk.rows || []).length} dòng`
+                                      : blk.type === "divider"
+                                      ? "─── Đường kẻ phân cách ───"
+                                      : (blk.text || blk.html || "").replace(/<[^>]+>/g, "")}
+                                  </span>
+                                </div>
+                              ))}
+                              {secBlocks.length > 5 && (
+                                <div style={{ fontSize: 11, color: "#6b7280", fontStyle: "italic" }}>
+                                  ... và {secBlocks.length - 5} block khác (xem/sửa chi tiết ở tab Import JSON)
+                                </div>
+                              )}
                             </div>
+                          ) : (
+                            <>
+                              <textarea
+                                rows={2}
+                                className={c("textarea")}
+                                placeholder="Tóm tắt quy tắc..."
+                                value={sec.summary || ""}
+                                onChange={(e) =>
+                                  updateActiveLesson((l) => ({
+                                    ...l,
+                                    sections: l.sections.map((s, i) =>
+                                      i === sIdx
+                                        ? { ...s, summary: e.target.value }
+                                        : s
+                                    ),
+                                  }))
+                                }
+                              />
+                              {(sec.items || [])[0] && (
+                                <div className={c("formGrid")}>
+                                  <input
+                                    className={c("input")}
+                                    placeholder="Ví dụ Tiếng Anh"
+                                    value={sec.items[0].exampleEn || ""}
+                                    onChange={(e) =>
+                                      updateActiveLesson((l) => ({
+                                        ...l,
+                                        sections: l.sections.map((s, i) =>
+                                          i === sIdx
+                                            ? {
+                                                ...s,
+                                                items: s.items.map((it, j) =>
+                                                  j === 0
+                                                    ? { ...it, exampleEn: e.target.value }
+                                                    : it
+                                                ),
+                                              }
+                                            : s
+                                        ),
+                                      }))
+                                    }
+                                  />
+                                  <input
+                                    className={c("input")}
+                                    placeholder="Nghĩa Tiếng Việt"
+                                    value={sec.items[0].exampleVi || ""}
+                                    onChange={(e) =>
+                                      updateActiveLesson((l) => ({
+                                        ...l,
+                                        sections: l.sections.map((s, i) =>
+                                          i === sIdx
+                                            ? {
+                                                ...s,
+                                                items: s.items.map((it, j) =>
+                                                  j === 0
+                                                    ? { ...it, exampleVi: e.target.value }
+                                                    : it
+                                                ),
+                                              }
+                                            : s
+                                        ),
+                                      }))
+                                    }
+                                  />
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
-                      ))}
+                        );
+                      })}
                       <button
                         type="button"
                         className={c("iconBtn")}
@@ -792,6 +984,73 @@ function GrammarDashboard() {
 
                   {lessonTab === "exercises" && (
                     <>
+                      <div
+                        className={c("subBox")}
+                        style={{
+                          background: "linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%)",
+                          borderColor: "#c7d2fe",
+                        }}
+                      >
+                        <div className={c("subBoxHeader")}>
+                          <div>
+                            <strong style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#3730a3" }}>
+                              <Sparkles size={15} /> AI Tự sinh Bài tập chuẩn (Gemini)
+                            </strong>
+                            <div style={{ fontSize: 12, color: "#4b5563", marginTop: 2 }}>
+                              Sinh bộ câu hỏi gốc chuẩn (canonicalExercises) dùng chung cho cả 5 chế độ: Hỗn hợp, Trắc nghiệm, Sửa lỗi, Điền từ, Sắp xếp câu.
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className={c("btnPrimary")}
+                            disabled={aiExLoading}
+                            onClick={handleAiGenerateExercises}
+                            style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}
+                          >
+                            {aiExLoading ? (
+                              <>
+                                <Loader2 size={14} className="animate-spin" /> Đang sinh...
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles size={14} /> AI Sinh bài tập
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                          <select
+                            className={c("input")}
+                            style={{ width: 120 }}
+                            value={aiExCount}
+                            onChange={(e) => setAiExCount(Number(e.target.value))}
+                            disabled={aiExLoading}
+                          >
+                            <option value={5}>5 câu</option>
+                            <option value={10}>10 câu</option>
+                            <option value={15}>15 câu</option>
+                            <option value={20}>20 câu</option>
+                          </select>
+                          <input
+                            className={c("input")}
+                            style={{ flex: 1, minWidth: 220 }}
+                            placeholder="Ghi chú thêm cho AI (tùy chọn, VD: Tập trung câu nghi vấn & lỗi sai thường gặp...)"
+                            value={aiExPrompt}
+                            onChange={(e) => setAiExPrompt(e.target.value)}
+                            disabled={aiExLoading}
+                          />
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "#374151", cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              checked={aiExAppend}
+                              onChange={(e) => setAiExAppend(e.target.checked)}
+                              disabled={aiExLoading}
+                            />
+                            Nối thêm vào danh sách cũ
+                          </label>
+                        </div>
+                      </div>
+
                       <div className={c("subBox")} style={{ background: "#f8f9ff", borderColor: "#e0e7ff" }}>
                         <div className={c("subBoxHeader")}>
                           <div>

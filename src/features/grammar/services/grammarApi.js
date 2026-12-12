@@ -61,3 +61,23 @@ export async function deleteAdminGrammarCollection(stt) {
     headers,
   });
 }
+
+export async function generateAdminGrammarTheory(payload) {
+  const headers = await authHeaders();
+  const res = await axiosClient.post(
+    "/api/v1/admin/grammar/ai/generate-theory",
+    payload,
+    { headers, timeout: 60000 }
+  );
+  return res.data?.data ?? null;
+}
+
+export async function generateAdminGrammarExercises(payload) {
+  const headers = await authHeaders();
+  const res = await axiosClient.post(
+    "/api/v1/admin/grammar/ai/generate-exercises",
+    payload,
+    { headers, timeout: 60000 }
+  );
+  return res.data?.data ?? null;
+}

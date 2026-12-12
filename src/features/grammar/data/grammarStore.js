@@ -1,7 +1,7 @@
 import { GRAMMAR_STAGES } from "./grammarStages";
 import { GRAMMAR_CONTENT_BY_STT } from "./grammarContentMap";
 
-const CMS_STORAGE_KEY = "bunary_grammar_cms_v1";
+const CMS_STORAGE_KEY = "bunary_grammar_cms_v3";
 
 function convertSingleLesson(raw, item) {
   return {

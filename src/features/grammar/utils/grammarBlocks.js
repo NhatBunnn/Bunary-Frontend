@@ -33,6 +33,8 @@ export function blocksToHtml(blocks = []) {
             .join("")}</tbody>`;
           return `<table>${thead}${tbody}</table>`;
         }
+        case "divider":
+          return "<hr />";
         default:
           return "";
       }
@@ -114,7 +116,7 @@ export function normalizeLessonSections(lesson) {
   const rawSections = lesson.sections || [];
   if (rawSections.length > 0) {
     return rawSections.map((sec, idx) => {
-      const items = sec.items || [];
+      const items = sec.blocks || sec.items || [];
       const isBlocks = items.length > 0 && Boolean(items[0]?.type);
       if (isBlocks) {
         return {

@@ -76,7 +76,14 @@ function GrammarRoadmap() {
     []
   );
 
-  const completedCount = completedStts.length;
+  const validSttSet = useMemo(
+    () => new Set(GRAMMAR_STAGES.flatMap((st) => st.items.map((i) => i.stt))),
+    []
+  );
+  const completedCount = useMemo(
+    () => completedStts.filter((stt) => validSttSet.has(stt)).length,
+    [completedStts, validSttSet]
+  );
   const progressPct = totalCollections
     ? Math.round((completedCount / totalCollections) * 100)
     : 0;
@@ -133,7 +140,7 @@ function GrammarRoadmap() {
           </div>
           <h1 className={c("title")}>Ngữ pháp Tiếng Anh</h1>
           <p className={c("subtitle")}>
-            6 giai đoạn với 60 bộ sưu tập ngữ pháp đã mở sẵn toàn bộ. Học theo
+            6 giai đoạn với {totalCollections} bộ sưu tập ngữ pháp đã mở sẵn toàn bộ. Học theo
             thứ tự gợi ý hoặc chọn thẳng chủ điểm phù hợp với trình độ của bạn.
           </p>
         </div>
@@ -173,7 +180,7 @@ function GrammarRoadmap() {
             />
           </div>
           <span className={c("toolbarHint")}>
-            Đã mở sẵn toàn bộ 60/60 bộ sưu tập — chọn học tự do theo trình độ
+            Đã mở sẵn toàn bộ {totalCollections}/{totalCollections} bộ sưu tập — chọn học tự do theo trình độ
           </span>
         </div>
 
@@ -207,7 +214,7 @@ function GrammarRoadmap() {
             <Search size={24} />
             <h3 className={c("emptyTitle")}>Không tìm thấy bộ sưu tập phù hợp</h3>
             <p className={c("emptyDesc")}>
-              Thử từ khóa khác hoặc chọn &ldquo;Tất cả&rdquo; để xem đủ 60 bộ sưu tập.
+              Thử từ khóa khác hoặc chọn &ldquo;Tất cả&rdquo; để xem đủ {totalCollections} bộ sưu tập.
             </p>
           </div>
         ) : (
@@ -279,6 +286,11 @@ function GrammarRoadmap() {
                           <div className={c("cardBadges")}>
                             {isNext && (
                               <span className={c("nextPill")}>Gợi ý tiếp</span>
+                            )}
+                            {collectionsByStt[item.stt]?.lessons?.length > 1 && (
+                              <span className={c("levelPill")}>
+                                {collectionsByStt[item.stt].lessons.length} thẻ học
+                              </span>
                             )}
                             <span className={c("levelPill")}>{stage.level}</span>
                           </div>
