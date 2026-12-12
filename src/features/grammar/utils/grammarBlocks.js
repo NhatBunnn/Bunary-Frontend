@@ -172,3 +172,60 @@ export function normalizeLessonSections(lesson) {
 
   return [];
 }
+
+/**
+ * Parse and normalize AI-generated canonical exercises JSON.
+ * Supports raw arrays, wrapped objects ({ canonicalExercises / exercises / questions }),
+ * and optional markdown code fences.
+ */
+export function parseCanonicalExercisesJson(rawText) {
+  const cleaned = String(rawText || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  if (!cleaned) {
+    throw new Error("Vui lòng dán nội dung JSON trước khi áp dụng");
+  }
+
+  const parsed = JSON.parse(cleaned);
+  const list = Array.isArray(parsed)
+    ? parsed
+    : parsed?.canonicalExercises || parsed?.exercises || parsed?.questions;
+
+  if (!Array.isArray(list)) {
+    throw new Error("JSON phải là một mảng [] hoặc object chứa mảng 'canonicalExercises'");
+  }
+
+  return list.map((item, idx) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error(`Phần tử thứ ${idx + 1} không phải object hợp lệ`);
+    }
+    const sentence = String(item.sentence || "");
+    const tokens =
+      Array.isArray(item.tokens) && item.tokens.length > 0
+        ? item.tokens.map((t) => String(t))
+        : sentence.trim().split(/\s+/).filter(Boolean);
+    const distractors = Array.isArray(item.distractors)
+      ? item.distractors.map((d) => String(d).trim()).filter(Boolean)
+      : typeof item.distractors === "string"
+      ? item.distractors
+          .split(",")
+          .map((d) => d.trim())
+          .filter(Boolean)
+      : [];
+
+    return {
+      ...item,
+      id: item.id || `q_${idx + 1}`,
+      sentence,
+      tokens,
+      blankTarget: String(item.blankTarget || ""),
+      errorWrong: String(item.errorWrong || ""),
+      distractors,
+      hint: String(item.hint || ""),
+      explanation: String(item.explanation || ""),
+    };
+  });
+}

@@ -42,6 +42,7 @@ import {
   blocksToHtml,
   htmlToBlocks,
   normalizeLessonSections,
+  parseCanonicalExercisesJson,
 } from "@/features/grammar/utils/grammarBlocks";
 
 const c = bindClass(styles);
@@ -756,7 +757,7 @@ function GrammarEditorMockup() {
       {/* 3. WORKSPACE: DOCUMENT SHEET + METADATA PANEL */}
       <div className={c("workspace")}>
         {activeMode === "document" ? (
-          <div className={c("paperWrap")} style={{ flexDirection: "column", alignItems: "center", gap: 12 }}>
+          <div key="tab-document" className={c("paperWrap")} style={{ flexDirection: "column", alignItems: "center", gap: 12 }}>
             {/* Section Tabs Bar (đồng bộ 1:1 với trang học /grammar/:stt) */}
             <div className="bunary-doc-container">
               <div className="bunary-section-tabs" style={{ position: "static" }}>
@@ -826,6 +827,7 @@ function GrammarEditorMockup() {
             </div>
 
             <div
+              key="doc-editor"
               ref={editorRef}
               className={`${c("paperSheet")} bunary-doc-paper`}
               contentEditable
@@ -834,7 +836,7 @@ function GrammarEditorMockup() {
             />
           </div>
         ) : activeMode === "json" ? (
-          <div className={c("exercisesPanel")}>
+          <div key="tab-json" className={c("exercisesPanel")}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
@@ -904,7 +906,7 @@ function GrammarEditorMockup() {
           </div>
         ) : (
           /* SEPARATED EXERCISES TAB */
-          <div className={c("exercisesPanel")}>
+          <div key="tab-exercises" className={c("exercisesPanel")}>
             <div
               style={{
                 display: "flex",
@@ -1040,15 +1042,11 @@ function GrammarEditorMockup() {
                   style={{ width: "fit-content" }}
                   onClick={() => {
                     try {
-                      const parsed = JSON.parse(canonicalJsonText);
-                      if (!Array.isArray(parsed)) {
-                        notify("JSON phải là một mảng []");
-                        return;
-                      }
-                      setCanonicalExercises(parsed);
+                      const normalized = parseCanonicalExercisesJson(canonicalJsonText);
+                      setCanonicalExercises(normalized);
                       setShowCanonicalJson(false);
                       setSaveState("Chưa lưu thay đổi...");
-                      notify(`Đã nạp ${parsed.length} câu gốc`);
+                      notify(`Đã nạp ${normalized.length} câu gốc`);
                     } catch (err) {
                       notify(`JSON lỗi: ${err.message}`);
                     }
@@ -1145,7 +1143,7 @@ function GrammarEditorMockup() {
                   <input
                     className={c("metaInput")}
                     placeholder="3 đáp án nhiễu (cách nhau dấu phẩy)"
-                    value={(item.distractors || []).join(", ")}
+                    value={(Array.isArray(item.distractors) ? item.distractors : []).join(", ")}
                     onChange={(e) => {
                       const arr = e.target.value
                         .split(",")

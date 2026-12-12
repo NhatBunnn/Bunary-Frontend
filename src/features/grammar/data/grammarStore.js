@@ -1,8 +1,5 @@
 import { GRAMMAR_STAGES } from "./grammarStages";
-import { PARTS_OF_SPEECH_DATA } from "./partsOfSpeechContent";
-import { SENTENCE_ELEMENTS_DATA } from "./sentenceElementsContent";
-import { NOUNS_DATA } from "./nounsContent";
-import { TENSES_DATA } from "./tensesContent";
+import { GRAMMAR_CONTENT_BY_STT } from "./grammarContentMap";
 
 const CMS_STORAGE_KEY = "bunary_grammar_cms_v1";
 
@@ -22,16 +19,12 @@ function convertSingleLesson(raw, item) {
       ...(raw.sections || []).flatMap((s) => s.exercises || []),
       ...(raw.finalExercises || []),
     ],
+    canonicalExercises: raw.canonicalExercises || null,
   };
 }
 
 function buildDefaultCollections() {
-  const seedMap = {
-    "01": PARTS_OF_SPEECH_DATA,
-    "02": SENTENCE_ELEMENTS_DATA,
-    "04": NOUNS_DATA,
-    "15": TENSES_DATA,
-  };
+  const seedMap = GRAMMAR_CONTENT_BY_STT;
 
   const list = [];
   GRAMMAR_STAGES.forEach((stage) => {
@@ -83,12 +76,47 @@ function buildDefaultCollections() {
   return list;
 }
 
+function mergeWithSeed(cached, seed) {
+  if (!seed) return cached;
+  if (!cached.lessons?.length && seed.lessons?.length) {
+    return {
+      ...cached,
+      groups: cached.groups || seed.groups,
+      lessons: seed.lessons,
+    };
+  }
+  const mergedLessons = (cached.lessons || []).map((lesson) => {
+    const seedLesson = (seed.lessons || []).find((s) => s.id === lesson.id);
+    if (!seedLesson) return lesson;
+    const next = { ...lesson };
+    if (
+      seedLesson.canonicalExercises?.length &&
+      seedLesson.canonicalExercises.length > (lesson.canonicalExercises?.length || 0)
+    ) {
+      next.canonicalExercises = seedLesson.canonicalExercises;
+    }
+    if (
+      seedLesson.exercises?.length &&
+      seedLesson.exercises.length > (lesson.exercises?.length || 0)
+    ) {
+      next.exercises = seedLesson.exercises;
+    }
+    return next;
+  });
+
+  return { ...cached, lessons: mergedLessons };
+}
+
 export function getAllCollections() {
   try {
     const raw = localStorage.getItem(CMS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const defaultList = buildDefaultCollections();
+        const seedByStt = new Map(defaultList.map((item) => [item.stt, item]));
+        return parsed.map((c) => mergeWithSeed(c, seedByStt.get(c.stt)));
+      }
     }
   } catch {
     // fallback to default seed
@@ -119,26 +147,7 @@ export function getCollectionByStt(stt) {
   if (!cached) return null;
 
   const seed = getSeedCollectionByStt(stt);
-  if (!seed) return cached;
-
-  // Merge exercises & canonicalExercises from local seed if cache is empty or outdated
-  const mergedLessons = (cached.lessons || []).map((lesson) => {
-    const seedLesson = (seed.lessons || []).find((s) => s.id === lesson.id);
-    if (!seedLesson) return lesson;
-    const next = { ...lesson };
-    if (seedLesson.canonicalExercises?.length && !lesson.canonicalExercises?.length) {
-      next.canonicalExercises = seedLesson.canonicalExercises;
-    }
-    if (
-      seedLesson.exercises?.length &&
-      seedLesson.exercises.length > (lesson.exercises?.length || 0)
-    ) {
-      next.exercises = seedLesson.exercises;
-    }
-    return next;
-  });
-
-  return { ...cached, lessons: mergedLessons };
+  return mergeWithSeed(cached, seed);
 }
 
 export function upsertCollection(collection) {

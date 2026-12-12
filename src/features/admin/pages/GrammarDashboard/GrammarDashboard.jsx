@@ -30,6 +30,7 @@ import {
   saveAdminGrammarCollection,
   toggleAdminGrammarPublish,
 } from "@/features/grammar/services/grammarApi";
+import { parseCanonicalExercisesJson } from "@/features/grammar/utils/grammarBlocks";
 
 const c = bindClass(styles);
 
@@ -911,17 +912,13 @@ function GrammarDashboard() {
                               style={{ width: "fit-content" }}
                               onClick={() => {
                                 try {
-                                  const parsed = JSON.parse(canonicalJsonText);
-                                  if (!Array.isArray(parsed)) {
-                                    notify("JSON phải là một mảng []");
-                                    return;
-                                  }
+                                  const normalized = parseCanonicalExercisesJson(canonicalJsonText);
                                   updateActiveLesson((l) => ({
                                     ...l,
-                                    canonicalExercises: parsed,
+                                    canonicalExercises: normalized,
                                   }));
                                   setShowCanonicalJson(false);
-                                  notify(`Đã nạp ${parsed.length} câu gốc`);
+                                  notify(`Đã nạp ${normalized.length} câu gốc`);
                                 } catch (err) {
                                   notify(`JSON lỗi: ${err.message}`);
                                 }
@@ -1005,7 +1002,7 @@ function GrammarDashboard() {
                           <input
                             className={c("input")}
                             placeholder="3 đáp án nhiễu cách nhau dấu phẩy (VD: drink, drinking, is drink)"
-                            value={(item.distractors || []).join(", ")}
+                            value={(Array.isArray(item.distractors) ? item.distractors : []).join(", ")}
                             onChange={(e) =>
                               updateActiveLesson((l) => ({
                                 ...l,
