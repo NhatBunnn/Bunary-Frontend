@@ -16,6 +16,8 @@ import {
   BookOpen,
   BookA,
   BookMarked,
+  Lightbulb,
+  History,
 } from "lucide-react";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
@@ -60,6 +62,13 @@ const MENU_GROUPS = [
   {
     title: "Cửa hàng",
     items: [{ icon: ShoppingBag, label: "Cửa hàng", to: "/shop" }],
+  },
+  {
+    title: "Khác",
+    items: [
+      { icon: Lightbulb, label: "Yêu cầu tính năng", to: "/feature-requests" },
+      { icon: History, label: "Lịch sử cập nhật", to: "/changelog" },
+    ],
   },
 ];
 

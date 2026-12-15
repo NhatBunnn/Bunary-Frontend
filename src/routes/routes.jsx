@@ -51,7 +51,10 @@ import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadm
 import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
 import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
 import DictionaryPage from "@/features/dictionary/pages/DictionaryPage/DictionaryPage";
+import DictionaryMockup from "@/features/dictionary/pages/DictionaryMockup/DictionaryMockup";
 import HomePreviewPage from "@/features/homePreview/pages/HomePreviewPage";
+import FeatureRequests from "@/features/feedback/pages/FeatureRequests";
+import Changelog from "@/features/feedback/pages/Changelog";
 
 const publicRoutes = [
   // FallBack
@@ -72,7 +75,8 @@ const privateRoutes = [
   { path: "/grammar/:stt/:subId/practice", Page: GrammarPractice, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
-  { path: "/dictionary", Page: DictionaryPage, Layout: DefaultLayout },
+  { path: "/dictionary", Page: DictionaryMockup, Layout: DefaultLayout },
+  { path: "/dictionary-old", Page: DictionaryPage, Layout: DefaultLayout },
 
   { path: "/terms", Page: TermPage, Layout: DefaultLayout },
   { path: "/wordset", Page: WordSetPage, Layout: DefaultLayout },
@@ -99,6 +103,8 @@ const privateRoutes = [
   { path: "/createwordset", Page: CreateWordSet, Layout: DefaultLayout },
   { path: "/stats", Page: stats, Layout: DefaultLayout },
   { path: "/quests", Page: Quests, Layout: DefaultLayout },
+  { path: "/feature-requests", Page: FeatureRequests, Layout: DefaultLayout },
+  { path: "/changelog", Page: Changelog, Layout: DefaultLayout },
   { path: "/setting", Page: Setting, Layout: DefaultLayout },
   { path: "/collection", Page: Collection, Layout: DefaultLayout },
   { path: "/wordset/:id/edit", Page: EditWordset, Layout: DefaultLayout },
