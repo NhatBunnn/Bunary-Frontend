@@ -10,6 +10,7 @@ import {
   faTrophy,
   faRobot,
   faShieldAlt,
+  faBullhorn,
   faChevronLeft,
   faChevronRight,
   faArrowLeft,
@@ -44,6 +45,7 @@ const menuGroups = [
     items: [
       { label: "AI & BunSnap", icon: faRobot, path: "/admin/ai" },
       { label: "Kiểm duyệt báo cáo", icon: faShieldAlt, path: "/admin/moderation" },
+      { label: "Lịch sử cập nhật", icon: faBullhorn, path: "/admin/changelog" },
     ],
   },
 ];

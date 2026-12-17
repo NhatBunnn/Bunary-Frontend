@@ -28,6 +28,7 @@ import PaymentDashboard from "@/features/admin/pages/PaymentDashboard/PaymentDas
 import GamificationDashboard from "@/features/admin/pages/GamificationDashboard/GamificationDashboard";
 import AiMonitorDashboard from "@/features/admin/pages/AiMonitorDashboard/AiMonitorDashboard";
 import ModerationDashboard from "@/features/admin/pages/ModerationDashboard/ModerationDashboard";
+import ChangelogDashboard from "@/features/admin/pages/ChangelogDashboard/ChangelogDashboard";
 import Homepage from "@/features/home/pages/Homepage/Homepage";
 import MyWordSets from "@/features/home/pages/MyWordSets/MyWordSets";
 import WordSetList from "@/features/home/pages/WordSetList/WordSetList";
@@ -194,6 +195,12 @@ const adminRoutes = [
   {
     path: "/admin/moderation",
     Page: ModerationDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/changelog",
+    Page: ChangelogDashboard,
     Layout: AdminLayout,
     roles: ["ADMIN"],
   },

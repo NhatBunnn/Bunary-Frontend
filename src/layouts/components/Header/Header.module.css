@@ -66,6 +66,7 @@
 }
 
 .personal-page,
+.admin-link,
 .setting,
 .theme,
 .logout {
@@ -77,6 +78,16 @@
   color: #1e293b;
   transition: background-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
+}
+
+.admin-link {
+  color: #4f46e5;
+  font-weight: 600;
+}
+
+.admin-link:hover {
+  background-color: #eef2ff;
+  color: #4338ca;
 }
 
 .personal-page:hover,
@@ -199,10 +210,53 @@
   font-family: Roboto-Medium, sans-serif;
 }
 
+.adminBadge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(79, 70, 229, 0.22));
+  border: 1px solid rgba(79, 70, 229, 0.45);
+  border-radius: var(--radius-round);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.14);
+  text-decoration: none;
+  color: #4338ca;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.adminBadge:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(79, 70, 229, 0.32));
+  border-color: #4f46e5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+  color: #3730a3;
+}
+
+.adminIcon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.adminText {
+  letter-spacing: 0.2px;
+  font-family: Roboto-Medium, sans-serif;
+}
+
 @media (max-width: 576px) {
   .streakBadge,
   .crystalBadge,
   .storeIcon {
+    display: none;
+  }
+
+  .adminBadge {
+    padding: 6px 9px;
+  }
+
+  .adminText {
     display: none;
   }
 

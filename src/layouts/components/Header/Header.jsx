@@ -2,11 +2,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Image, Images } from "../../../assets/images";
 import styles from "./Header.module.css";
 import classNames from "classnames/bind";
-import { faBars } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faShieldAlt } from "@fortawesome/free-solid-svg-icons";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../../components/Button/Button";
 import { useUser } from "@context/UserProvider/UserProvider";
+import { useToken } from "@context/AuthProvider/TokenContext";
 import useLogout from "../../../features/auth/hooks/useLogout";
 import Loading from "../../../components/Loading/Loading";
 import Notify from "./Notify/Notify";
@@ -22,8 +23,10 @@ const c = classNames.bind(styles);
 function Header({ onMenuClick, onRankingMenu }) {
   const [openDropDown, setOpenDropDown] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   const { user, loading: loadingUser } = useUser();
+  const { getRoles } = useToken();
   const { loginGoogle, loadingGoogle } = useLogin();
   const { fetcher } = useFetcher();
 
@@ -34,6 +37,7 @@ function Header({ onMenuClick, onRankingMenu }) {
   useEffect(() => {
     if (!user || Object.keys(user).length === 0) {
       setStreak(0);
+      setIsAdmin(false);
       return;
     }
     let mounted = true;
@@ -47,10 +51,21 @@ function Header({ onMenuClick, onRankingMenu }) {
         }
       })
       .catch(() => {});
+
+    getRoles()
+      .then((roles) => {
+        if (mounted) {
+          setIsAdmin(Array.isArray(roles) && roles.includes("ADMIN"));
+        }
+      })
+      .catch(() => {
+        if (mounted) setIsAdmin(false);
+      });
+
     return () => {
       mounted = false;
     };
-  }, [user, fetcher]);
+  }, [user, fetcher, getRoles]);
 
   // Handle click outside
   useEffect(() => {
@@ -134,6 +149,16 @@ function Header({ onMenuClick, onRankingMenu }) {
         )}
         {Object.keys(user).length !== 0 && (
           <div className={c("logged-in", "d-flex", "align-items-center")}>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={c("adminBadge")}
+                title="Đi tới trang quản trị (Admin)"
+              >
+                <FontAwesomeIcon icon={faShieldAlt} className={c("adminIcon")} />
+                <span className={c("adminText")}>Admin</span>
+              </Link>
+            )}
             <Link
               to="/stats"
               className={c("streakBadge")}
@@ -200,6 +225,15 @@ function Header({ onMenuClick, onRankingMenu }) {
                     >
                       Trang cá nhân
                     </Link>
+                    {isAdmin && (
+                      <Link
+                        to="/admin"
+                        className={c("admin-link", "link-no-style")}
+                        onClick={() => setOpenDropDown(false)}
+                      >
+                        Trang quản trị (Admin)
+                      </Link>
+                    )}
                     <Link
                       to="/store"
                       className={c("personal-page", "link-no-style", "d-flex", "justify-content-between", "align-items-center")}

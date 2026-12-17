@@ -18,6 +18,7 @@ const ROUTE_TITLES = {
   "/admin/gamification": "Nhiệm vụ & Huy hiệu",
   "/admin/ai": "Giám sát AI & BunSnap",
   "/admin/moderation": "Kiểm duyệt báo cáo",
+  "/admin/changelog": "Quản lý Lịch sử cập nhật",
 };
 
 function AdminLayout({ children }) {
