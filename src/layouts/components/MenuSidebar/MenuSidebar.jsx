@@ -19,6 +19,7 @@ import {
   Lightbulb,
   History,
 } from "lucide-react";
+import { KeyboardIcon } from "@animateicons/react/lucide";
 import styles from "./MenuSidebar.module.css";
 import classNames from "classnames/bind";
 
@@ -32,6 +33,7 @@ const MENU_GROUPS = [
       { icon: CalendarCheck, label: "Lịch học", to: "/study-plan" },
       { icon: BookA, label: "Từ vựng", to: "/wordsets" },
       { icon: BookOpen, label: "Ngữ pháp", to: "/grammar" },
+      { icon: KeyboardIcon, label: "Luyện viết", to: "/sentence-typing" },
       { icon: BookMarked, label: "Từ điển", to: "/dictionary" },
       { icon: Youtube, label: "Học qua Video", to: "/yt-lessons" },
       { icon: Sparkles, label: "Trợ lý AI", badge: "Sắp có" },

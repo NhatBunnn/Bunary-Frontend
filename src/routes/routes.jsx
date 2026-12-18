@@ -22,6 +22,7 @@ import Forbidden from "@pages/FallBack/Forbidden/Forbidden";
 import UserDashboard from "@/features/admin/pages/UserDashboard/UserDashboard";
 import WordSetDashboard from "@/features/admin/pages/WordSetDashboard/WordSetDashboard";
 import GrammarDashboard from "@/features/admin/pages/GrammarDashboard/GrammarDashboard";
+import TypingDashboard from "@/features/admin/pages/TypingDashboard/TypingDashboard";
 import GrammarEditorMockup from "@/features/admin/pages/GrammarEditorMockup/GrammarEditorMockup";
 import ShopDashboard from "@/features/admin/pages/ShopDashboard/ShopDashboard";
 import PaymentDashboard from "@/features/admin/pages/PaymentDashboard/PaymentDashboard";
@@ -51,6 +52,8 @@ import StudyPlan from "@/features/studyPlan/pages/StudyPlan/StudyPlan";
 import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadmap";
 import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
 import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
+import SentenceTopics from "@/features/sentenceTyping/pages/SentenceTopics/SentenceTopics";
+import SentenceStudio from "@/features/sentenceTyping/pages/SentenceStudio/SentenceStudio";
 import DictionaryPage from "@/features/dictionary/pages/DictionaryPage/DictionaryPage";
 import DictionaryMockup from "@/features/dictionary/pages/DictionaryMockup/DictionaryMockup";
 import HomePreviewPage from "@/features/homePreview/pages/HomePreviewPage";
@@ -74,6 +77,9 @@ const privateRoutes = [
   { path: "/grammar/:stt/practice", Page: GrammarPractice, Layout: DefaultLayout },
   { path: "/grammar/:stt/:subId", Page: GrammarDetail, Layout: DefaultLayout },
   { path: "/grammar/:stt/:subId/practice", Page: GrammarPractice, Layout: DefaultLayout },
+  { path: "/sentence-typing", Page: SentenceTopics, Layout: DefaultLayout },
+  { path: "/sentence-typing/:topicId", Page: SentenceTopics, Layout: DefaultLayout },
+  { path: "/sentence-typing/:topicId/:lessonId", Page: SentenceStudio, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
   { path: "/dictionary", Page: DictionaryMockup, Layout: DefaultLayout },
@@ -159,6 +165,12 @@ const adminRoutes = [
   {
     path: "/admin/grammar",
     Page: GrammarDashboard,
+    Layout: AdminLayout,
+    roles: ["ADMIN"],
+  },
+  {
+    path: "/admin/typing",
+    Page: TypingDashboard,
     Layout: AdminLayout,
     roles: ["ADMIN"],
   },
