@@ -191,20 +191,27 @@ function BunSnap() {
     const startCamera = async () => {
       stopCurrentStream();
       try {
+        const videoConstraints = {
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        };
         let stream;
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { exact: facingMode } },
+            video: { ...videoConstraints, facingMode: { exact: facingMode } },
             audio: false,
           });
         } catch {
           try {
             stream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: facingMode } },
+              video: { ...videoConstraints, facingMode: { ideal: facingMode } },
               audio: false,
             });
           } catch {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: videoConstraints,
+              audio: false,
+            });
           }
         }
 
