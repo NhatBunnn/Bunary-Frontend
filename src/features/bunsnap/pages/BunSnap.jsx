@@ -219,6 +219,17 @@ function BunSnap() {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
+        const videoTrack = stream.getVideoTracks()[0];
+        const caps = videoTrack?.getCapabilities?.();
+        if (caps?.width?.max && caps?.height?.max) {
+          const minSide = Math.min(720, caps.width.max, caps.height.max);
+          await videoTrack
+            .applyConstraints({
+              width: { min: minSide, ideal: Math.min(caps.width.max, 1920) },
+              height: { min: minSide, ideal: Math.min(caps.height.max, 1920) },
+            })
+            .catch(() => {});
+        }
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -323,24 +334,51 @@ function BunSnap() {
     el.scrollTo({ top: pageIndex * el.clientHeight, behavior: "smooth" });
   };
 
-  const captureVideoBlob = () =>
+  const cropSquareToJpegBlob = (source, srcWidth, srcHeight) =>
     new Promise((resolve) => {
-      const video = videoRef.current;
-      if (!video || !video.videoWidth || !video.videoHeight) {
+      if (!srcWidth || !srcHeight) {
         resolve(null);
         return;
       }
-      const size = Math.min(video.videoWidth, video.videoHeight, 1080);
-      const sx = (video.videoWidth - size) / 2;
-      const sy = (video.videoHeight - size) / 2;
+      const srcSize = Math.min(srcWidth, srcHeight);
+      const sx = (srcWidth - srcSize) / 2;
+      const sy = (srcHeight - srcSize) / 2;
+      const outSize = Math.min(srcSize, 1080);
 
       const canvas = document.createElement("canvas");
-      canvas.width = size;
-      canvas.height = size;
+      canvas.width = outSize;
+      canvas.height = outSize;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(video, sx, sy, size, size, 0, 0, size, size);
+      ctx.drawImage(source, sx, sy, srcSize, srcSize, 0, 0, outSize, outSize);
       canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.9);
     });
+
+  const captureVideoBlob = async () => {
+    const track = streamRef.current?.getVideoTracks?.()[0];
+    if (typeof window !== "undefined" && "ImageCapture" in window && track?.readyState === "live") {
+      try {
+        const imageCapture = new window.ImageCapture(track);
+        const photoBlob = await imageCapture.takePhoto();
+        if (photoBlob && typeof createImageBitmap === "function") {
+          const bitmap = await createImageBitmap(photoBlob);
+          try {
+            const blob = await cropSquareToJpegBlob(bitmap, bitmap.width, bitmap.height);
+            if (blob) return blob;
+          } finally {
+            bitmap.close?.();
+          }
+        }
+      } catch {
+        // Fallback to video frame capture if takePhoto is unsupported
+      }
+    }
+
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      return null;
+    }
+    return cropSquareToJpegBlob(video, video.videoWidth, video.videoHeight);
+  };
 
   const handleCaptureSnap = async () => {
     if (isUploading) return;
