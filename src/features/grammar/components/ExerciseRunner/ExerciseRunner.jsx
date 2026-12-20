@@ -16,7 +16,16 @@ const normalizeText = (str) =>
   (str || "")
     .trim()
     .toLowerCase()
-    .replace(/[.!?]/g, "")
+    .replace(/’/g, "'")
+    .replace(/\bdoesn't\b/g, "does not")
+    .replace(/\bdon't\b/g, "do not")
+    .replace(/\bisn't\b/g, "is not")
+    .replace(/\baren't\b/g, "are not")
+    .replace(/\bcan't\b/g, "cannot")
+    .replace(/\bcan not\b/g, "cannot")
+    .replace(/\bwon't\b/g, "will not")
+    .replace(/\bi'm\b/g, "i am")
+    .replace(/[.,!?]/g, "")
     .replace(/\s+/g, " ");
 
 export function evaluateAnswer(exercise, payload) {
@@ -57,6 +66,7 @@ function ExerciseRunner({
   isSubmitted = false,
   onAnswered,
   onSaveAnswer,
+  onSkip,
   onNext,
   nextLabel,
 }) {
@@ -67,8 +77,10 @@ function ExerciseRunner({
   const [selectedWords, setSelectedWords] = useState([]);
   const [pickedErrorIdx, setPickedErrorIdx] = useState(null);
   const [errorFixInput, setErrorFixInput] = useState("");
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
+    setShowHint(false);
     if (exercise?.type === "fill") {
       setFillVal(savedAnswer?.text || "");
     } else {
@@ -117,10 +129,14 @@ function ExerciseRunner({
         ? prev.filter((w) => w.idx !== idx)
         : [...prev, { idx, word }];
       if (isTest) {
-        onSaveAnswer?.({
-          words: next,
-          ok: evaluateAnswer(exercise, { words: next }),
-        });
+        if (next.length === exercise.words.length) {
+          onSaveAnswer?.({
+            words: next,
+            ok: evaluateAnswer(exercise, { words: next }),
+          });
+        } else {
+          onSaveAnswer?.(null);
+        }
       }
       return next;
     });
@@ -143,15 +159,26 @@ function ExerciseRunner({
     <div className={c("runnerWrap")}>
       <div className={c("quizPrompt")}>
         <div className={c("typeTagRow")}>
-          <span className={c("typeTag")}>
-            {TYPE_LABELS[exercise.type] || "Bài tập"}
-          </span>
+          <div className={c("tagGroup")}>
+            <span className={c("typeTag")}>
+              {TYPE_LABELS[exercise.type] || "Bài tập"}
+            </span>
+            {exercise.isRetry && (
+              <span className={c("retryBadge")}>🔁 Làm lại câu từng sai</span>
+            )}
+          </div>
           {isTest && !isSubmitted && savedAnswer && (
             <span className={c("savedBadge")}>Đã lưu</span>
           )}
         </div>
         <div className={c("promptText")}>{exercise.prompt}</div>
       </div>
+
+      {!isTest && !showResult && showHint && exercise.hint && (
+        <div className={c("hintBox")}>
+          💡 <strong>Gợi ý:</strong> {exercise.hint}
+        </div>
+      )}
 
       {exercise.type === "mcq" && (
         <div className={c("optionsGrid")}>
@@ -388,6 +415,31 @@ function ExerciseRunner({
         </div>
       )}
 
+      {!isTest && !showResult && (
+        <div className={c("utilityRow")}>
+          <div>
+            {exercise.hint && (
+              <button
+                type="button"
+                className={c("ghostBtn")}
+                onClick={() => setShowHint((v) => !v)}
+              >
+                💡 {showHint ? "Ẩn gợi ý" : "Gợi ý"}
+              </button>
+            )}
+          </div>
+          {onSkip && (
+            <button
+              type="button"
+              className={c("ghostBtn")}
+              onClick={onSkip}
+            >
+              Bỏ qua &amp; xem đáp án →
+            </button>
+          )}
+        </div>
+      )}
+
       {showResult && (
         <div
           className={c("feedbackBox", {
@@ -403,7 +455,11 @@ function ExerciseRunner({
                 <XCircle size={17} />
               )}
               <strong>
-                {savedAnswer?.ok ? "Chính xác!" : "Chưa chính xác."}
+                {savedAnswer?.ok
+                  ? "Chính xác!"
+                  : savedAnswer?.skipped
+                  ? "Đã bỏ qua."
+                  : "Chưa chính xác."}
               </strong>
             </div>
             <p className={c("feedbackExplain")}>
@@ -427,6 +483,11 @@ function ExerciseRunner({
                 </span>
               )}
             </p>
+            {savedAnswer?.requeued && (
+              <div className={c("requeueNote")}>
+                🔁 Câu này sẽ quay lại sau vài câu nữa để bạn nhớ kỹ hơn.
+              </div>
+            )}
           </div>
           {!isTest && onNext && (
             <button type="button" className={c("nextQBtn")} onClick={onNext}>

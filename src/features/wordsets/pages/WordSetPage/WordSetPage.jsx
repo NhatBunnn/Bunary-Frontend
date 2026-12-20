@@ -36,6 +36,7 @@ import useWordSetPage from "./useWordSetPage";
 import Loading from "@/components/Loading/Loading";
 import { DialogWrapper } from "@/components/index";
 import FlashCardSetting from "./dialogs/FlashCardSetting/FlashCardSetting";
+import StudySetupModal from "@/features/grammar/components/StudySetupModal/StudySetupModal";
 import { useNavigate } from "react-router-dom";
 import { AddToCollection } from "@/features/collection/components";
 import { Image, Images } from "@/assets/images";
@@ -49,6 +50,7 @@ const c = classNames.bind(styles);
 const WordSetPage = () => {
   // Toggle UI Modals & Menus
   const [openSetting, setOpenSetting] = useState({ flashCard: false });
+  const [setupModalMode, setSetupModalMode] = useState(null); // null | "practice" | "test"
   const [openMoreOptions, setMoreOptions] = useState(false);
   const [openAddToCollect, setOpenAddToCollect] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -72,8 +74,6 @@ const WordSetPage = () => {
     ratingList,
     handleRatingWordSet,
     diagnostics,
-    roadmap,
-    leaderboard,
     aiStory,
     isStoryModalOpen,
     setIsStoryModalOpen,
@@ -204,72 +204,39 @@ const WordSetPage = () => {
     diagnostics?.unlearnedPercent ??
     (totalCount > 0 ? Math.max(0, 100 - learnedPercent - learningPercent) : 0);
 
-  // Roadmap steps config
-  const roadmapSteps = [
+  // Free study modes (Grammar-style, no sequential lock)
+  const studyModes = [
     {
-      num: 1,
-      title: "Ghi Nhớ",
-      subtitle: "Flashcard 3D",
-      desc: "Lật 100% thẻ làm quen mặt chữ & phát âm",
+      key: "flashcard",
+      title: "Flashcard 3D",
+      desc: "Lật thẻ ghi nhớ mặt chữ & phát âm",
       icon: faIdCard,
-      passed: roadmap?.stage1Completed,
-      active: !roadmap?.stage1Completed,
-      locked: false,
-      score: roadmap?.stage1Completed ? "100% ✓" : "Đang làm quen",
-      btnLabel: "Lật Thẻ Flashcard",
-      btnColor: "emerald",
+      tone: "emerald",
       onClick: () => setOpenSetting((prev) => ({ ...prev, flashCard: true })),
     },
     {
-      num: 2,
-      title: "Phản Xạ",
-      subtitle: "Trắc nghiệm",
-      desc: "4 đáp án nhanh 10s/câu (Yêu cầu ≥ 80%)",
+      key: "practice",
+      title: "Luyện tập",
+      desc: "Trắc nghiệm, điền từ, sắp xếp câu",
       icon: faListCheck,
-      passed: roadmap?.stage2HighestScore >= 80,
-      active: roadmap?.currentStep >= 2 && !(roadmap?.stage2HighestScore >= 80),
-      locked: roadmap?.currentStep < 2,
-      score: roadmap?.stage2HighestScore ? `${roadmap.stage2HighestScore}%` : "Chưa làm",
-      btnLabel: roadmap?.currentStep < 2 ? "Cần qua Trạm 1" : "Luyện Phản Xạ",
-      btnColor: roadmap?.currentStep < 2 ? "disabled" : "primary",
-      onClick: () => navigate(`/learning/${wordSet.id}/multiple-choice`),
-      disabled: roadmap?.currentStep < 2,
+      tone: "indigo",
+      onClick: () => setSetupModalMode("practice"),
     },
     {
-      num: 3,
-      title: "Thử Thách",
-      subtitle: "Kiểm tra tính giờ",
-      desc: "Gõ chữ với đồng hồ đếm ngược áp lực",
+      key: "test",
+      title: "Kiểm tra",
+      desc: "Tổng hợp các dạng câu hỏi & chấm điểm",
       icon: faGraduationCap,
-      passed: roadmap?.stage3HighestScore >= 80,
-      active: roadmap?.currentStep >= 3 && !(roadmap?.stage3HighestScore >= 80),
-      locked: roadmap?.currentStep < 3,
-      score: roadmap?.stage3HighestScore > 0
-        ? `${roadmap.stage3HighestScore}% (${roadmap.stage3DurationSeconds}s)`
-        : roadmap?.currentStep >= 3 ? "Sẵn sàng" : "Chưa mở",
-      btnLabel: roadmap?.currentStep < 3 ? "Cần qua Trạm 2" : "Vào Thi",
-      btnColor: roadmap?.currentStep < 3 ? "disabled" : "primary",
-      onClick: () => navigate(`/learning/${wordSet.id}/test`),
-      disabled: roadmap?.currentStep < 3,
+      tone: "blue",
+      onClick: () => setSetupModalMode("test"),
     },
     {
-      num: "🏆",
-      title: "Tốt Nghiệp",
-      subtitle: "Truyện AI",
-      desc: "Đạt ≥ 80% Trạm 3 để mở khóa truyện AI",
+      key: "story",
+      title: "Truyện AI",
+      desc: "Đọc truyện tranh song ngữ theo bộ từ",
       icon: faBookOpen,
-      passed: roadmap?.isMastered,
-      active: Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4),
-      locked: !Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4),
-      score: Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4)
-        ? "Đã mở khóa 🎁" : "Hoàn thành 3 Trạm",
-      btnLabel: Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4)
-        ? "Tạo truyện AI" : "Cần qua Trạm 3",
-      btnColor: Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4)
-        ? "amber" : "disabled",
+      tone: "amber",
       onClick: () => setIsStoryModalOpen(true),
-      disabled: !Boolean(roadmap?.unlockedStory || roadmap?.isMastered || (roadmap?.currentStep || 1) >= 4),
-      isFinal: true,
     },
   ];
 
@@ -516,71 +483,38 @@ const WordSetPage = () => {
         </div>
       </section>
 
-      {/* ===================== ROADMAP TIMELINE ===================== */}
+      {/* ===================== FREE STUDY MODES ===================== */}
       <section className={c("roadmapWrap")}>
         <div className={c("roadmapHead")}>
           <div>
             <h2 className={c("roadmapTitle")}>
               <FontAwesomeIcon icon={faGraduationCap} className={c("roadmapTitleIcon")} />
-              Lộ Trình Học Tập
+              Chế Độ Học Tập
             </h2>
             <p className={c("roadmapSub")}>
-              Ghi nhớ → Phản xạ → Thử thách → Mở khóa truyện AI
+              Chọn tự do chế độ học phù hợp — không giới hạn thứ tự
             </p>
           </div>
-          <span className={c("roadmapStatus")}>
-            {roadmap?.isMastered
-              ? "🏆 Đã Tốt Nghiệp"
-              : `Trạm ${roadmap?.currentStep || 1} đang mở`}
-          </span>
         </div>
 
-        <div className={c("timeline")}>
-          {roadmapSteps.map((step, i) => {
-            const stateClass = step.passed ? "stepDone" : step.locked ? "stepLocked" : "stepCurrent";
-            return (
-              <div key={i} className={c("timelineItem", stateClass)}>
-                {/* Connector line */}
-                {i < roadmapSteps.length - 1 && (
-                  <div className={c("connector", step.passed && "connectorDone")} />
-                )}
-
-                <div className={c("stepCircle")}>
-                  {step.passed ? (
-                    <FontAwesomeIcon icon={faCheck} />
-                  ) : step.locked ? (
-                    <FontAwesomeIcon icon={faLock} />
-                  ) : typeof step.num === "string" ? (
-                    step.num
-                  ) : (
-                    step.num
-                  )}
-                </div>
-
-                <div className={c("stepContent")}>
-                  <div className={c("stepHeader")}>
-                    <h4 className={c("stepName")}>{step.title}</h4>
-                    <span className={c("stepType")}>{step.subtitle}</span>
-                  </div>
-                  <p className={c("stepDesc")}>{step.desc}</p>
-                  <div className={c("stepMeta")}>
-                    <span className={c("stepScore")}>
-                      {step.passed ? <FontAwesomeIcon icon={faCheck} /> : <FontAwesomeIcon icon={faTrophy} />}
-                      {step.score}
-                    </span>
-                  </div>
-                  <button
-                    className={c("stepAction", `stepAction_${step.btnColor}`)}
-                    disabled={step.disabled}
-                    onClick={step.onClick}
-                  >
-                    <FontAwesomeIcon icon={step.icon} />
-                    {step.btnLabel}
-                  </button>
-                </div>
+        <div className={c("studyGrid")}>
+          {studyModes.map((mode) => (
+            <button
+              key={mode.key}
+              type="button"
+              className={c("studyCard")}
+              onClick={mode.onClick}
+            >
+              <div className={c("studyCardIcon", `studyTone_${mode.tone}`)}>
+                <FontAwesomeIcon icon={mode.icon} />
               </div>
-            );
-          })}
+              <div className={c("studyCardBody")}>
+                <strong className={c("studyCardTitle")}>{mode.title}</strong>
+                <span className={c("studyCardDesc")}>{mode.desc}</span>
+              </div>
+              <FontAwesomeIcon icon={faChevronRight} className={c("studyCardArrow")} />
+            </button>
+          ))}
         </div>
       </section>
 
@@ -634,7 +568,7 @@ const WordSetPage = () => {
         </div>
       </section>
 
-      {/* ===================== MAIN: WORDS + LEADERBOARD ===================== */}
+      {/* ===================== MAIN: WORDS ===================== */}
       <div className={c("mainGrid")}>
         {/* Words */}
         <section className={c("wordsSection")}>
@@ -684,88 +618,6 @@ const WordSetPage = () => {
             )}
           </div>
         </section>
-
-        {/* Leaderboard */}
-        <aside className={c("leaderboard")}>
-          <div className={c("lbHeader")}>
-            <div className={c("lbTitle")}>
-              <FontAwesomeIcon icon={faTrophy} className={c("lbTrophyIcon")} />
-              Bảng Vàng
-            </div>
-            <span className={c("lbBadge")}>Top 5</span>
-          </div>
-
-          <div className={c("lbList")}>
-            {leaderboard && leaderboard.length > 0 ? (
-              leaderboard.map((item, index) => {
-                const rank = item.rank || index + 1;
-                const name = item.fullName || item.name || item.username;
-                const score = item.highestScore !== undefined ? `${item.highestScore}%` : (item.score || "0%");
-                const time = item.formattedDuration || (item.durationSeconds ? `${item.durationSeconds}s` : (item.time || ""));
-                const isMe = item.isMe || (user?.id && item.userId === user.id);
-
-                return (
-                  <div
-                    key={item.userId || index}
-                    className={c(
-                      "lbItem",
-                      rank === 1 && "lbItemGold",
-                      rank === 2 && "lbItemSilver",
-                      rank === 3 && "lbItemBronze",
-                      isMe && "lbItemMe"
-                    )}
-                  >
-                    <div className={c("lbRank")}>
-                      {rank === 1 && "🥇"}
-                      {rank === 2 && "🥈"}
-                      {rank === 3 && "🥉"}
-                      {rank > 3 && <span className={c("lbRankNum")}>{rank}</span>}
-                    </div>
-                    <ProfileHoverCard
-                      user={{
-                        id: item.userId,
-                        fullName: name,
-                        username: item.username || name,
-                        avatar: item.avatar,
-                        avatarFrame: item.avatarFrame,
-                      }}
-                    >
-                      <UserAvatar
-                        src={item.avatar || Images.avatar}
-                        alt={name}
-                        frame={item.avatarFrame}
-                        size={28}
-                        className={c("lbAvatar")}
-                      />
-                    </ProfileHoverCard>
-                    <div className={c("lbUser")}>
-                      <ProfileHoverCard
-                        user={{
-                          id: item.userId,
-                          fullName: name,
-                          username: item.username || name,
-                          avatar: item.avatar,
-                          avatarFrame: item.avatarFrame,
-                        }}
-                      >
-                        <span className={c("lbName")} style={{ cursor: "pointer" }}>
-                          {name} {isMe ? "(Bạn)" : ""}
-                        </span>
-                      </ProfileHoverCard>
-                      <span className={c("lbScore")}>
-                        {score}{time ? <> • <strong>{time}</strong></> : null}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <p style={{ textAlign: "center", color: "#6b7280", fontSize: "0.8rem", padding: "1rem 0", margin: 0 }}>
-                Chưa có học viên nào lên bảng vàng.
-              </p>
-            )}
-          </div>
-        </aside>
       </div>
 
       {/* ===================== RATINGS & REVIEWS ===================== */}
@@ -879,6 +731,38 @@ const WordSetPage = () => {
         generatingStory={generatingStory}
         onGenerateStory={generateAiStory}
         speakText={speakText}
+      />
+
+      <StudySetupModal
+        open={Boolean(setupModalMode)}
+        studyMode={setupModalMode || "practice"}
+        lessonTitle={wordSet?.title || ""}
+        storageKey="bunary_wordset_setup_v1"
+        availableTypes={(() => {
+          const valid = (words || []).filter(
+            (w) => w?.term?.trim() && w?.meaning?.trim()
+          );
+          const types = [];
+          const distinctMeanings = new Set(valid.map((w) => w.meaning.trim()));
+          if (distinctMeanings.size >= 2) types.push("mcq");
+          if (valid.length >= 1) types.push("fill");
+          if (
+            valid.some(
+              (w) => (w.example?.trim()?.split(/\s+/).filter(Boolean).length || 0) >= 3
+            )
+          ) {
+            types.push("order");
+          }
+          return types.length ? types : ["mcq", "fill"];
+        })()}
+        onClose={() => setSetupModalMode(null)}
+        onStart={(config) => {
+          const mode = setupModalMode || "practice";
+          setSetupModalMode(null);
+          navigate(`/learning/${wordSet.id}/practice?mode=${mode}`, {
+            state: { setupConfig: config },
+          });
+        }}
       />
 
       {/* ===================== PODCAST DOCK ===================== */}

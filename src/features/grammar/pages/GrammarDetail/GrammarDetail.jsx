@@ -18,6 +18,8 @@ import { GRAMMAR_STAGES } from "../../data/grammarStages";
 import { getCollectionByStt } from "../../data/grammarStore";
 import { fetchGrammarCollectionDetail } from "../../services/grammarApi";
 import { normalizeLessonSections } from "../../utils/grammarBlocks";
+import { getCanonicalAvailableTypes } from "../../utils/grammarAdapter";
+import StudySetupModal from "../../components/StudySetupModal/StudySetupModal";
 
 const c = bindClass(styles);
 const ec = bindClass(editorStyles);
@@ -200,6 +202,7 @@ function GrammarDetail() {
   const [viewMode, setViewMode] = useState("document"); // 'document' | 'xray'
   const [showMeta, setShowMeta] = useState(true);
   const [activeDocSec, setActiveDocSec] = useState(0);
+  const [setupModalMode, setSetupModalMode] = useState(null); // null | "practice" | "test"
 
   const docSections = useMemo(
     () => normalizeLessonSections(activeLesson),
@@ -230,11 +233,39 @@ function GrammarDetail() {
     }
   }, [stt, subId]);
 
-  const goToPractice = (mode = "practice") => {
+  const availableExerciseTypes = useMemo(() => {
+    if (!activeLesson) return [];
+    const canonical = activeLesson.canonicalExercises || [];
+    const raw = canonical.length
+      ? getCanonicalAvailableTypes(canonical)
+      : ["mcq", "error", "fill", "order"].filter((t) =>
+          (activeLesson.exercises || []).some((ex) => ex.type === t)
+        );
+    const allowed = activeLesson.enabledModes;
+    if (Array.isArray(allowed) && allowed.length > 0) {
+      const filtered = raw.filter((t) => allowed.includes(t));
+      return filtered.length > 0 ? filtered : raw;
+    }
+    return raw;
+  }, [activeLesson]);
+
+  const totalExerciseCount = activeLesson
+    ? activeLesson.canonicalExercises?.length ||
+      activeLesson.exercises?.length ||
+      0
+    : 0;
+
+  const openPracticeSetup = (mode = "practice") => {
+    setSetupModalMode(mode);
+  };
+
+  const handleStartFromSetup = (config) => {
+    const mode = setupModalMode || "practice";
+    setSetupModalMode(null);
     const base = subId
       ? `/grammar/${stt}/${subId}/practice`
       : `/grammar/${stt}/practice`;
-    navigate(`${base}?mode=${mode}`);
+    navigate(`${base}?mode=${mode}`, { state: { setupConfig: config } });
   };
 
   // View 2A: Danh sách thẻ con (khi Collection có > 1 bài, VD: 12 Thì)
@@ -427,7 +458,12 @@ function GrammarDetail() {
 
           <div className={ec("docTitleGroup")}>
             <span className={ec("docTitle")}>
-              {activeLesson.vi} ({activeLesson.en})
+              {activeLesson.en &&
+              !activeLesson.vi
+                ?.toLowerCase()
+                .includes(activeLesson.en.toLowerCase())
+                ? `${activeLesson.vi} (${activeLesson.en})`
+                : activeLesson.vi}
             </span>
             <span className={ec("saveStatus")}>
               <span className={ec("saveDot")} />
@@ -443,7 +479,7 @@ function GrammarDetail() {
               <button
                 type="button"
                 className={ec("btnSecondary")}
-                onClick={() => goToPractice("practice")}
+                onClick={() => openPracticeSetup("practice")}
               >
                 <Sparkles size={14} />
                 Luyện tập
@@ -451,7 +487,7 @@ function GrammarDetail() {
               <button
                 type="button"
                 className={ec("btnPrimary")}
-                onClick={() => goToPractice("test")}
+                onClick={() => openPracticeSetup("test")}
               >
                 <ClipboardCheck size={14} />
                 Kiểm tra
@@ -523,13 +559,28 @@ function GrammarDetail() {
           ) : (
             <article className={`${ec("paperSheet")} bunary-doc-paper`}>
               <h1>
-                {activeLesson.vi} ({activeLesson.en})
+                {activeLesson.en &&
+                !activeLesson.vi
+                  ?.toLowerCase()
+                  .includes(activeLesson.en.toLowerCase())
+                  ? `${activeLesson.vi} (${activeLesson.en})`
+                  : activeLesson.vi}
               </h1>
               {activeLesson.intro && <p>{activeLesson.intro}</p>}
             </article>
           )}
         </div>
       </div>
+
+      <StudySetupModal
+        open={Boolean(setupModalMode)}
+        studyMode={setupModalMode || "practice"}
+        lessonTitle={`#${displayStt} ${activeLesson.vi}`}
+        availableTypes={availableExerciseTypes}
+        totalQuestions={totalExerciseCount}
+        onClose={() => setSetupModalMode(null)}
+        onStart={handleStartFromSetup}
+      />
     </div>
   );
 }

@@ -1,31 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
-  Award,
-  Check,
-  CheckCircle2,
-  ClipboardCheck,
-  RotateCcw,
-  SlidersHorizontal,
-  Sparkles,
-  XCircle,
-} from "lucide-react";
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
+import { BookOpen, X } from "lucide-react";
 import styles from "./GrammarPractice.module.css";
 import { bindClass } from "@/utils/classnames";
 import { getCollectionByStt } from "../../data/grammarStore";
 import { fetchGrammarCollectionDetail } from "../../services/grammarApi";
 import {
   buildCanonicalSession,
-  canBuildType,
   getCanonicalAvailableTypes,
 } from "../../utils/grammarAdapter";
-import ExerciseRunner from "../../components/ExerciseRunner/ExerciseRunner";
+import { normalizeLessonSections } from "../../utils/grammarBlocks";
+import PracticeSession from "@/features/learning/components/PracticeSession/PracticeSession";
 
 const c = bindClass(styles);
 const STORAGE_KEY = "bunary_grammar_completed_v1";
 const SUB_STORAGE_KEY = "bunary_grammar_sub_completed_v1";
 const SECTION_STORAGE_KEY = "bunary_grammar_sections_v1";
+const GRAMMAR_SETUP_KEY = "bunary_grammar_setup_v1";
 
 function shuffleList(arr) {
   const copy = [...arr];
@@ -36,21 +32,22 @@ function shuffleList(arr) {
   return copy;
 }
 
-function buildSessionExercises(
+function buildLegacySessionExercises(
   allExercises,
-  { studyMode, questionMode, selectedMixTypes, limit = Infinity }
+  { studyMode, questionMode, selectedMixTypes }
 ) {
   if (!allExercises.length) return [];
 
   if (studyMode === "practice" && questionMode !== "mixed") {
     return shuffleList(
       allExercises.filter((ex) => ex.type === questionMode)
-    ).slice(0, limit);
+    );
   }
 
-  const activeTypes = selectedMixTypes.length
+  const rawTypes = selectedMixTypes.length
     ? selectedMixTypes
     : [...new Set(allExercises.map((ex) => ex.type))];
+  const activeTypes = rawTypes.slice(0, 3);
 
   const buckets = activeTypes
     .map((type) =>
@@ -60,13 +57,11 @@ function buildSessionExercises(
 
   if (!buckets.length) return [];
 
-  // Distribute slots evenly across selected types (round-robin)
   const picked = [];
   let round = 0;
-  while (picked.length < limit) {
+  while (true) {
     let addedInRound = false;
     for (const bucket of buckets) {
-      if (picked.length >= limit) break;
       if (round < bucket.length) {
         picked.push(bucket[round]);
         addedInRound = true;
@@ -79,38 +74,39 @@ function buildSessionExercises(
   return shuffleList(picked);
 }
 
-const QUESTION_MODES = [
-  { id: "mixed", label: "Hỗn hợp" },
-  { id: "mcq", label: "Trắc nghiệm" },
-  { id: "error", label: "Sửa lỗi" },
-  { id: "fill", label: "Điền từ" },
-  { id: "order", label: "Sắp xếp câu" },
-];
-
-const TYPE_LABEL = {
-  mcq: "Trắc nghiệm",
-  error: "Sửa lỗi",
-  fill: "Điền từ",
-  order: "Sắp xếp câu",
-};
+function extractFormulaNotes(lesson) {
+  const sections = normalizeLessonSections(lesson);
+  const formulas = [];
+  const notes = [];
+  sections.forEach((sec) => {
+    (sec.items || []).forEach((b) => {
+      if (b.type === "formula" && b.code) {
+        formulas.push({ label: b.label || sec.title, code: b.code });
+      } else if (b.type === "note" && (b.html || b.text)) {
+        notes.push(b.html || b.text);
+      }
+    });
+  });
+  return { formulas, notes };
+}
 
 function GrammarPractice() {
   const { stt, subId } = useParams();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  const initialStudyMode =
-    searchParams.get("mode") === "test" ? "test" : "practice";
+
+  const studyMode = searchParams.get("mode") === "test" ? "test" : "practice";
 
   const [collection, setCollection] = useState(() => getCollectionByStt(stt));
+  const [showFormulaModal, setShowFormulaModal] = useState(false);
 
   useEffect(() => {
     setCollection(getCollectionByStt(stt));
     let active = true;
     fetchGrammarCollectionDetail(stt)
       .then((data) => {
-        if (active && data) {
-          setCollection(data);
-        }
+        if (active && data) setCollection(data);
       })
       .catch(() => {
         // Fallback to local store when backend is unavailable
@@ -142,15 +138,12 @@ function GrammarPractice() {
     [activeLesson]
   );
 
-  // Capability check + Admin enabledModes filter
-  const availableSingleTypes = useMemo(() => {
+  const availableTypes = useMemo(() => {
     const dataAvailable = usesCanonical
       ? getCanonicalAvailableTypes(canonicalItems)
-      : QUESTION_MODES.filter(
-          (m) =>
-            m.id !== "mixed" &&
-            allExercises.some((ex) => ex.type === m.id)
-        ).map((m) => m.id);
+      : ["mcq", "error", "fill", "order"].filter((t) =>
+          allExercises.some((ex) => ex.type === t)
+        );
 
     const allowed = activeLesson?.enabledModes;
     if (Array.isArray(allowed) && allowed.length > 0) {
@@ -160,93 +153,31 @@ function GrammarPractice() {
     return dataAvailable;
   }, [usesCanonical, canonicalItems, allExercises, activeLesson]);
 
-  const availableModes = useMemo(() => {
-    return QUESTION_MODES.filter((m) => {
-      if (m.id === "mixed") return availableSingleTypes.length >= 2;
-      return availableSingleTypes.includes(m.id);
-    });
-  }, [availableSingleTypes]);
+  const quickFormula = useMemo(
+    () =>
+      activeLesson
+        ? extractFormulaNotes(activeLesson)
+        : { formulas: [], notes: [] },
+    [activeLesson]
+  );
 
-  const minMixTypes = Math.min(3, availableSingleTypes.length);
-
-  const [studyMode, setStudyMode] = useState(initialStudyMode); // "practice" | "test"
-  const [questionMode, setQuestionMode] = useState("mixed");
-  const [selectedMixTypes, setSelectedMixTypes] = useState([]);
-  const [showFilterPanel, setShowFilterPanel] = useState(false);
-  const [sessionSeed, setSessionSeed] = useState(0);
-  const [qIdx, setQIdx] = useState(0);
-  const [answersMap, setAnswersMap] = useState({});
-  const [finished, setFinished] = useState(false);
-
-  useEffect(() => {
-    setStudyMode(searchParams.get("mode") === "test" ? "test" : "practice");
-    setQuestionMode(
-      availableSingleTypes.length >= 2
-        ? "mixed"
-        : availableSingleTypes[0] || "mcq"
-    );
-    setSelectedMixTypes(availableSingleTypes);
-    setShowFilterPanel(false);
-    setSessionSeed((s) => s + 1);
-    setQIdx(0);
-    setAnswersMap({});
-    setFinished(false);
-  }, [stt, subId, searchParams, availableSingleTypes]);
-
-  const resetProgress = () => {
-    setSessionSeed((s) => s + 1);
-    setQIdx(0);
-    setAnswersMap({});
-    setFinished(false);
-  };
-
-  const activeExercises = useMemo(() => {
-    if (usesCanonical) {
-      return buildCanonicalSession(canonicalItems, {
-        studyMode,
+  const buildExercises = useCallback(
+    ({ studyMode: mode, questionMode, selectedMixTypes }) => {
+      if (usesCanonical) {
+        return buildCanonicalSession(canonicalItems, {
+          studyMode: mode,
+          questionMode,
+          selectedMixTypes,
+        });
+      }
+      return buildLegacySessionExercises(allExercises, {
+        studyMode: mode,
         questionMode,
         selectedMixTypes,
       });
-    }
-    return buildSessionExercises(allExercises, {
-      studyMode,
-      questionMode,
-      selectedMixTypes,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    usesCanonical,
-    canonicalItems,
-    allExercises,
-    studyMode,
-    questionMode,
-    selectedMixTypes,
-    sessionSeed,
-  ]);
-
-  if (
-    !collection ||
-    !activeLesson ||
-    (!usesCanonical && allExercises.length === 0)
-  ) {
-    return (
-      <div className={c("practicePage")}>
-        <div className={c("topBar")}>
-          <button
-            type="button"
-            className={c("backBtn")}
-            onClick={() => navigate("/grammar")}
-          >
-            <ArrowLeft size={16} />
-            Quay lại lộ trình
-          </button>
-        </div>
-        <div className={c("emptyCard")}>
-          <h1 className={c("title")}>Chưa có câu hỏi luyện tập</h1>
-        </div>
-      </div>
-    );
-  }
+    },
+    [usesCanonical, canonicalItems, allExercises]
+  );
 
   const saveCompletion = () => {
     try {
@@ -282,375 +213,106 @@ function GrammarPractice() {
     }
   };
 
-  const handleToggleMixType = (typeId) => {
-    setSelectedMixTypes((prev) => {
-      const exists = prev.includes(typeId);
-      if (exists) {
-        if (prev.length <= minMixTypes) return prev;
-        return prev.filter((t) => t !== typeId);
-      }
-      return [...prev, typeId];
-    });
-    resetProgress();
-  };
-
-  const handleSwitchStudyMode = (nextMode) => {
-    if (nextMode === studyMode) return;
-    setStudyMode(nextMode);
-    setShowFilterPanel(false);
-    resetProgress();
-  };
-
-  const handleSwitchQuestionMode = (nextQMode) => {
-    if (nextQMode === questionMode) return;
-    setQuestionMode(nextQMode);
-    if (nextQMode !== "mixed") setShowFilterPanel(false);
-    resetProgress();
-  };
-
-  const handleNext = () => {
-    if (qIdx < activeExercises.length - 1) {
-      setQIdx((i) => i + 1);
-    } else {
-      saveCompletion();
-      setFinished(true);
-    }
-  };
-
-  const handleSubmitTest = () => {
-    saveCompletion();
-    setFinished(true);
-  };
-
-  const currentExercise = activeExercises[qIdx];
-  const answeredCount = activeExercises.filter((_, idx) =>
-    Boolean(answersMap[idx])
-  ).length;
-  const correctCount = activeExercises.filter(
-    (_, idx) => answersMap[idx]?.ok
-  ).length;
+  const hasData = Boolean(
+    collection &&
+      activeLesson &&
+      (usesCanonical || allExercises.length > 0)
+  );
 
   const displayStt =
-    lessons.length > 1 ? `${collection.stt}.${activeLesson.order}` : collection.stt;
+    collection && activeLesson && lessons.length > 1
+      ? `${collection.stt}.${activeLesson.order}`
+      : collection?.stt || stt;
 
-  const progressPct = activeExercises.length
-    ? Math.round(
-        ((finished
-          ? activeExercises.length
-          : studyMode === "test"
-          ? answeredCount
-          : qIdx + 1) /
-          activeExercises.length) *
-          100
-      )
-    : 0;
-
-  const canCustomizeMix =
-    availableSingleTypes.length >= 2 &&
-    (studyMode === "test" || questionMode === "mixed");
+  const hasFormula =
+    quickFormula.formulas.length > 0 || quickFormula.notes.length > 0;
 
   return (
-    <div className={c("practicePage")}>
-      {/* 1. Compact Top Bar */}
-      <header className={c("topBar")}>
-        <div className={c("topLeft")}>
+    <PracticeSession
+      sessionId={`${stt}:${subId || ""}`}
+      studyMode={studyMode}
+      title={activeLesson?.vi || "Ngữ pháp"}
+      badgeText={`#${displayStt}`}
+      backLabel="Lý thuyết"
+      onBack={() => navigate(hasData ? backUrl : "/grammar")}
+      availableTypes={availableTypes}
+      setupStorageKey={GRAMMAR_SETUP_KEY}
+      initialSetup={location.state?.setupConfig || null}
+      buildExercises={buildExercises}
+      hasData={hasData}
+      emptyTitle="Chưa có câu hỏi luyện tập"
+      passedHint="Đã ghi nhận hoàn thành bài học."
+      failedHint="Cần đạt tối thiểu 80% để hoàn thành."
+      onCompleteTest={({ passed }) => {
+        if (passed) saveCompletion();
+      }}
+      extraHeaderAction={
+        hasFormula ? (
           <button
             type="button"
-            className={c("backBtn")}
-            onClick={() => navigate(backUrl)}
-            title="Quay lại lý thuyết"
+            className={c("iconActionBtn")}
+            onClick={() => setShowFormulaModal(true)}
+            title="Xem nhanh công thức"
           >
-            <ArrowLeft size={16} />
-            <span>Quay lại</span>
+            <BookOpen size={15} />
           </button>
-          <div className={c("lessonMeta")}>
-            <span className={c("lessonStt")}>#{displayStt}</span>
-            <h1 className={c("lessonTitle")}>{activeLesson.vi}</h1>
-          </div>
-        </div>
-
-        <div className={c("studySwitch")} role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studyMode === "practice"}
-            className={c("studySwitchBtn", {
-              studySwitchActive: studyMode === "practice",
-            })}
-            onClick={() => handleSwitchStudyMode("practice")}
+        ) : null
+      }
+      extraModals={
+        showFormulaModal && activeLesson ? (
+          <div
+            className={c("formulaBackdrop")}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowFormulaModal(false);
+            }}
           >
-            <Sparkles size={14} />
-            Luyện tập
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={studyMode === "test"}
-            className={c("studySwitchBtn", {
-              studySwitchActive: studyMode === "test",
-            })}
-            onClick={() => handleSwitchStudyMode("test")}
-          >
-            <ClipboardCheck size={14} />
-            Kiểm tra
-          </button>
-        </div>
-      </header>
-
-      {/* 2. Single Clean Toolbar (Modes + Optional Customize Toggle) */}
-      <div className={c("toolbar")}>
-        {studyMode === "practice" ? (
-          <div className={c("modePills")}>
-            {availableModes.map((m) => {
-              const count =
-                m.id === "mixed"
-                  ? activeExercises.length
-                  : usesCanonical
-                  ? canonicalItems.filter((item) => canBuildType(item, m.id))
-                      .length
-                  : allExercises.filter((ex) => ex.type === m.id).length;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={c("modePill", {
-                    modePillActive: questionMode === m.id,
-                  })}
-                  onClick={() => handleSwitchQuestionMode(m.id)}
-                >
-                  <span>{m.label}</span>
-                  <span className={c("modeCount")}>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div className={c("testInfoText")}>
-            Bài kiểm tra tổng hợp • <strong>{activeExercises.length}</strong> câu
-            (chấm điểm khi nộp bài)
-          </div>
-        )}
-
-        {canCustomizeMix && (
-          <button
-            type="button"
-            className={c("customizeBtn", {
-              customizeBtnActive: showFilterPanel,
-            })}
-            onClick={() => setShowFilterPanel((v) => !v)}
-          >
-            <SlidersHorizontal size={13} />
-            <span>
-              Tùy chỉnh ({selectedMixTypes.length}/{availableSingleTypes.length})
-            </span>
-          </button>
-        )}
-      </div>
-
-      {/* Collapsible Filter Drawer */}
-      {canCustomizeMix && showFilterPanel && (
-        <div className={c("filterDrawer")}>
-          <span className={c("filterDrawerLabel")}>
-            Chọn dạng câu hỏi {minMixTypes >= 3 ? "(tối thiểu 3)" : ""}:
-          </span>
-          <div className={c("filterChips")}>
-            {availableSingleTypes.map((typeId) => {
-              const active = selectedMixTypes.includes(typeId);
-              const locked = active && selectedMixTypes.length <= minMixTypes;
-              return (
-                <button
-                  key={typeId}
-                  type="button"
-                  disabled={locked}
-                  title={
-                    locked
-                      ? `Cần giữ ít nhất ${minMixTypes} dạng câu hỏi`
-                      : undefined
-                  }
-                  className={c("filterChip", {
-                    filterChipActive: active,
-                    filterChipLocked: locked,
-                  })}
-                  onClick={() => handleToggleMixType(typeId)}
-                >
-                  {active && <Check size={12} />}
-                  {TYPE_LABEL[typeId]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Main Focus Card */}
-      {finished ? (
-        <section className={c("summaryCard")}>
-          <div className={c("summaryIcon")}>
-            <Award size={28} />
-          </div>
-          <h2 className={c("summaryTitle")}>
-            {studyMode === "test"
-              ? "Kết quả bài kiểm tra"
-              : "Hoàn thành bài luyện tập!"}
-          </h2>
-          <p className={c("summaryScore")}>
-            Đúng <strong>{correctCount}</strong> / {activeExercises.length} câu (
-            {Math.round((correctCount / activeExercises.length) * 100)}%)
-          </p>
-
-          <div className={c("reviewList")}>
-            {activeExercises.map((ex, idx) => {
-              const rec = answersMap[idx];
-              const ok = Boolean(rec?.ok);
-              return (
-                <div
-                  key={`${ex.type}-${idx}`}
-                  className={c("reviewItem", {
-                    reviewItemOk: ok,
-                    reviewItemErr: !ok,
-                  })}
-                >
-                  <div className={c("reviewHead")}>
-                    <span className={c("reviewBadge")}>
-                      Câu {idx + 1} · {TYPE_LABEL[ex.type]}
-                    </span>
-                    <span className={c("reviewStatus")}>
-                      {ok ? (
-                        <>
-                          <CheckCircle2 size={14} /> Đúng
-                        </>
-                      ) : (
-                        <>
-                          <XCircle size={14} /> Chưa đúng
-                        </>
-                      )}
-                    </span>
-                  </div>
-                  <p className={c("reviewPrompt")}>{ex.prompt}</p>
-                  <p className={c("reviewExplain")}>{ex.explanation}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className={c("summaryActions")}>
-            <button
-              type="button"
-              className={c("btnSecondary")}
-              onClick={resetProgress}
-            >
-              <RotateCcw size={14} />
-              Làm lại
-            </button>
-            <button
-              type="button"
-              className={c("btnPrimary")}
-              onClick={() => navigate(backUrl)}
-            >
-              Quay lại bài học
-            </button>
-          </div>
-        </section>
-      ) : (
-        <section className={c("focusCard")}>
-          {/* Sleek top progress bar */}
-          <div className={c("progressTrack")}>
-            <div
-              className={c("progressFill")}
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-
-          <div className={c("focusBody")}>
-            <div className={c("focusMetaRow")}>
-              <span className={c("stepCounter")}>
-                {studyMode === "test"
-                  ? `Câu ${qIdx + 1} / ${activeExercises.length} · Đã làm ${answeredCount}`
-                  : `Câu ${qIdx + 1} / ${activeExercises.length}`}
-              </span>
-
-              {studyMode === "test" && (
-                <div className={c("questionNavStrip")}>
-                  {activeExercises.map((_, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setQIdx(idx)}
-                      className={c("qDot", {
-                        qDotCurrent: idx === qIdx,
-                        qDotAnswered: Boolean(answersMap[idx]),
-                      })}
-                    >
-                      {idx + 1}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <ExerciseRunner
-              exercise={currentExercise}
-              mode={studyMode}
-              savedAnswer={answersMap[qIdx] || null}
-              isSubmitted={finished}
-              onAnswered={(record) => {
-                setAnswersMap((prev) => ({ ...prev, [qIdx]: record }));
-              }}
-              onSaveAnswer={(record) => {
-                setAnswersMap((prev) => {
-                  const next = { ...prev };
-                  if (record === null) delete next[qIdx];
-                  else next[qIdx] = record;
-                  return next;
-                });
-              }}
-              onNext={handleNext}
-              nextLabel={
-                qIdx === activeExercises.length - 1
-                  ? "Xem kết quả"
-                  : "Câu tiếp theo"
-              }
-            />
-
-            {studyMode === "test" && (
-              <div className={c("testFooter")}>
+            <div className={c("formulaCard")} role="dialog" aria-modal="true">
+              <div className={c("formulaHeader")}>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>
+                  📖 Công thức nhanh: {activeLesson.vi}
+                </h3>
                 <button
                   type="button"
-                  className={c("btnSecondary")}
-                  disabled={qIdx === 0}
-                  onClick={() => setQIdx((i) => Math.max(0, i - 1))}
+                  className={c("iconActionBtn")}
+                  onClick={() => setShowFormulaModal(false)}
                 >
-                  ← Câu trước
+                  <X size={14} /> Đóng
                 </button>
-
-                <div className={c("testFooterRight")}>
-                  {qIdx < activeExercises.length - 1 && (
-                    <button
-                      type="button"
-                      className={c("btnSecondary")}
-                      onClick={() =>
-                        setQIdx((i) =>
-                          Math.min(activeExercises.length - 1, i + 1)
-                        )
-                      }
-                    >
-                      Câu tiếp →
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={c("btnPrimary")}
-                    onClick={handleSubmitTest}
-                  >
-                    Nộp bài ({answeredCount}/{activeExercises.length})
-                  </button>
-                </div>
               </div>
-            )}
+              {quickFormula.formulas.map((f, i) => (
+                <div key={i}>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 700,
+                      color: "#4b5563",
+                      marginBottom: 4,
+                    }}
+                  >
+                    {f.label}
+                  </div>
+                  <div className={c("formulaBlock")}>{f.code}</div>
+                </div>
+              ))}
+              {quickFormula.notes.map((n, i) => (
+                <div
+                  key={i}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    background: "#fffbeb",
+                    border: "1px solid #fde68a",
+                    color: "#92400e",
+                    fontSize: 13,
+                  }}
+                  dangerouslySetInnerHTML={{ __html: n }}
+                />
+              ))}
+            </div>
           </div>
-        </section>
-      )}
-    </div>
+        ) : null
+      }
+    />
   );
 }
 

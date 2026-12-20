@@ -42,10 +42,13 @@ export function convertCanonicalItem(item, type) {
     const options = shuffleArray([item.blankTarget, ...item.distractors.slice(0, 3)]);
     return {
       id: `${item.id}_mcq`,
+      canonicalId: item.id,
       type: "mcq",
       prompt: `${prefix ? prefix + " " : ""}______${suffix ? " " + suffix : ""}`,
       options,
       answer: options.indexOf(item.blankTarget),
+      hint: item.hint || "",
+      correctSentence: item.sentence,
       explanation: item.explanation,
     };
   }
@@ -53,6 +56,7 @@ export function convertCanonicalItem(item, type) {
   if (type === "fill") {
     return {
       id: `${item.id}_fill`,
+      canonicalId: item.id,
       type: "fill",
       prompt: item.hint || "Điền dạng đúng vào chỗ trống:",
       prefix,
@@ -60,6 +64,8 @@ export function convertCanonicalItem(item, type) {
       answers: item.acceptedAnswers?.length
         ? item.acceptedAnswers
         : [item.blankTarget],
+      hint: item.hint || "",
+      correctSentence: item.sentence,
       explanation: item.explanation,
     };
   }
@@ -70,10 +76,12 @@ export function convertCanonicalItem(item, type) {
       : item.sentence.split(" ");
     return {
       id: `${item.id}_order`,
+      canonicalId: item.id,
       type: "order",
       prompt: "Sắp xếp các từ sau thành câu hoàn chỉnh:",
       words: shuffleArray(baseTokens),
       correctSentence: item.sentence,
+      hint: item.hint || "",
       explanation: item.explanation,
     };
   }
@@ -114,22 +122,28 @@ export function convertCanonicalItem(item, type) {
       if (after) fallbackSegments.push({ text: after, wrong: false });
       return {
         id: `${item.id}_error`,
+        canonicalId: item.id,
         type: "error",
         prompt: "Bấm vào phần bị SAI rồi nhập cách sửa đúng:",
         segments: fallbackSegments,
         correction: item.blankTarget,
         acceptedAnswers: acceptedFixes,
+        hint: item.hint || "",
+        correctSentence: item.sentence,
         explanation: item.explanation,
       };
     }
 
     return {
       id: `${item.id}_error`,
+      canonicalId: item.id,
       type: "error",
       prompt: "Bấm vào từ bị SAI rồi nhập cách sửa đúng:",
       segments,
       correction: item.blankTarget,
       acceptedAnswers: acceptedFixes,
+      hint: item.hint || "",
+      correctSentence: item.sentence,
       explanation: item.explanation,
     };
   }
@@ -159,10 +173,11 @@ export function buildCanonicalSession(
       .map((item) => convertCanonicalItem(item, questionMode));
   }
 
-  // Mixed / Test: assign 1 distinct type per canonical item (balanced round-robin)
-  const activeTypes = selectedMixTypes?.length
+  // Mixed / Test: assign 1 distinct type per canonical item (max 3 types, balanced round-robin)
+  const rawTypes = selectedMixTypes?.length
     ? selectedMixTypes
     : getCanonicalAvailableTypes(canonicalItems);
+  const activeTypes = rawTypes.slice(0, 3);
 
   const shuffledTypes = shuffleArray(activeTypes);
   const questions = [];

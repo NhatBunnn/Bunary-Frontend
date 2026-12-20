@@ -481,6 +481,64 @@
   background: #1f2937;
 }
 
+.tagGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.retryBadge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.hintBox {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.utilityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ghostBtn {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.ghostBtn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.requeueNote {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: #b45309;
+}
+
 @media (max-width: 640px) {
   .optionsGrid {
     grid-template-columns: 1fr;

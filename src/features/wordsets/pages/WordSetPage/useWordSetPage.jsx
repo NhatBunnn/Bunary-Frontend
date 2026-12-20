@@ -14,8 +14,6 @@ function useWordSetPage() {
 
   // Adaptive Learning States
   const [diagnostics, setDiagnostics] = useState(null);
-  const [roadmap, setRoadmap] = useState(null);
-  const [leaderboard, setLeaderboard] = useState([]);
   const [aiStory, setAiStory] = useState(null);
   const [isStoryModalOpen, setIsStoryModalOpen] = useState(false);
   const [generatingStory, setGeneratingStory] = useState(false);
@@ -31,8 +29,6 @@ function useWordSetPage() {
       setWordSet(null);
       setRatingList([]);
       setDiagnostics(null);
-      setRoadmap(null);
-      setLeaderboard([]);
       setAiStory(null);
       return;
     }
@@ -62,21 +58,13 @@ function useWordSetPage() {
     fetchWordsAndSet();
   }, [accessToken, id, setLoading, showNotification, te]);
 
-  // Load Adaptive Learning Stats (Diagnostics, Roadmap, Leaderboard, AI Story)
+  // Load Learning Stats (Diagnostics & AI Story)
   const refreshAdaptiveData = useCallback(async () => {
     if (!id) return;
     try {
-      const [diagRes, roadRes, leadRes, storyRes] = await Promise.allSettled([
+      const [diagRes, storyRes] = await Promise.allSettled([
         fetcher({
           url: `/api/v1/learning/wordsets/${id}/diagnostics`,
-          method: "GET",
-        }),
-        fetcher({
-          url: `/api/v1/learning/wordsets/${id}/roadmap`,
-          method: "GET",
-        }),
-        fetcher({
-          url: `/api/v1/learning/wordsets/${id}/leaderboard`,
           method: "GET",
         }),
         fetcher({
@@ -89,18 +77,6 @@ function useWordSetPage() {
         setDiagnostics(diagRes.value.data);
       } else {
         setDiagnostics(null);
-      }
-
-      if (roadRes.status === "fulfilled" && roadRes.value?.data) {
-        setRoadmap(roadRes.value.data);
-      } else {
-        setRoadmap(null);
-      }
-
-      if (leadRes.status === "fulfilled" && Array.isArray(leadRes.value?.data)) {
-        setLeaderboard(leadRes.value.data);
-      } else {
-        setLeaderboard([]);
       }
 
       if (storyRes.status === "fulfilled" && storyRes.value?.data) {
@@ -207,8 +183,6 @@ function useWordSetPage() {
 
     // Adaptive Learning additions
     diagnostics,
-    roadmap,
-    leaderboard,
     aiStory,
     isStoryModalOpen,
     setIsStoryModalOpen,

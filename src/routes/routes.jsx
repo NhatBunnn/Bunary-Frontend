@@ -37,6 +37,7 @@ import TermPage from "@/features/wordsets/pages/Term/Term";
 import ProfileLayout from "@layouts/ProfileLayout/ProfileLayout";
 import FlashCard from "@/features/learning/pages/FlashCard/FlashCard";
 import MultipleChoice from "@/features/learning/pages/MultipleChoice/MultipleChoice";
+import WordSetPractice from "@/features/learning/pages/WordSetPractice/WordSetPractice";
 import LearningLayout from "@layouts/LeaningLayout/LearningLayout";
 import PostPage from "@/features/profile/pages/Profile/PostPage";
 import CrystalStore from "@/features/payment/pages/CrystalStore/CrystalStore";
@@ -118,6 +119,11 @@ const privateRoutes = [
 
   // Learning
   { path: "/learning/:id/flashcard", Page: FlashCard, Layout: LearningLayout },
+  {
+    path: "/learning/:id/practice",
+    Page: WordSetPractice,
+    Layout: DefaultLayout,
+  },
   {
     path: "/learning/:id/multiple-choice",
     Page: MultipleChoice,
