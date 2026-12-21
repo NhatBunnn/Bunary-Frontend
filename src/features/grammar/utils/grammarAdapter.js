@@ -7,9 +7,30 @@ export function shuffleArray(arr) {
   return copy;
 }
 
-function splitBlankSentence(sentence, target) {
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findWordMatchIndex(text, target, fromIndex = 0) {
+  if (!text || !target) return -1;
+  const escaped = escapeRegExp(target);
+  const startBoundary = /^\w/.test(target) ? "\\b" : "";
+  const endBoundary = /\w$/.test(target) ? "\\b" : "";
+  const regex = new RegExp(`${startBoundary}${escaped}${endBoundary}`, "i");
+  const slice = text.slice(fromIndex);
+  const match = regex.exec(slice);
+  if (match) return fromIndex + match.index;
+  return text.toLowerCase().indexOf(target.toLowerCase(), fromIndex);
+}
+
+function splitBlankSentence(sentence, target, anchor) {
   if (!sentence || !target) return { prefix: sentence || "", suffix: "" };
-  const idx = sentence.toLowerCase().indexOf(target.toLowerCase());
+  let searchFrom = 0;
+  if (anchor && anchor.toLowerCase() !== target.toLowerCase()) {
+    const anchorIdx = findWordMatchIndex(sentence, anchor);
+    if (anchorIdx !== -1) searchFrom = anchorIdx;
+  }
+  const idx = findWordMatchIndex(sentence, target, searchFrom);
   if (idx === -1) return { prefix: sentence, suffix: "" };
   return {
     prefix: sentence.slice(0, idx).trimEnd(),
@@ -23,7 +44,9 @@ export function canBuildType(item, type) {
     return Boolean(item.sentence && item.blankTarget && item.distractors?.length >= 2);
   }
   if (type === "fill") {
-    return Boolean(item.sentence && item.blankTarget);
+    if (item.disableFill) return false;
+    const target = item.fillTarget ?? item.blankTarget;
+    return Boolean(item.sentence && target);
   }
   if (type === "order") {
     const toks = item.tokens || (item.sentence ? item.sentence.split(" ") : []);
@@ -54,17 +77,30 @@ export function convertCanonicalItem(item, type) {
   }
 
   if (type === "fill") {
+    const target = item.fillTarget ?? item.blankTarget;
+    const { prefix: fillPrefix, suffix: fillSuffix } = splitBlankSentence(
+      item.sentence,
+      target,
+      item.blankTarget
+    );
+    const fillAnswers = item.fillAnswers?.length
+      ? item.fillAnswers
+      : item.fillTarget
+      ? [item.fillTarget]
+      : item.acceptedAnswers?.length
+      ? item.acceptedAnswers
+      : [target];
+
     return {
       id: `${item.id}_fill`,
       canonicalId: item.id,
       type: "fill",
-      prompt: item.hint || "Điền dạng đúng vào chỗ trống:",
-      prefix,
-      suffix,
-      answers: item.acceptedAnswers?.length
-        ? item.acceptedAnswers
-        : [item.blankTarget],
-      hint: item.hint || "",
+      prompt: item.fillPrompt || item.hint || "Điền dạng đúng vào chỗ trống:",
+      prefix: fillPrefix,
+      suffix: fillSuffix,
+      cue: item.fillCue || "",
+      answers: fillAnswers,
+      hint: item.fillHint ?? item.hint ?? "",
       correctSentence: item.sentence,
       explanation: item.explanation,
     };
@@ -110,9 +146,7 @@ export function convertCanonicalItem(item, type) {
 
     // Fallback if target spans multiple tokens
     if (!replaced) {
-      const idx = item.sentence
-        .toLowerCase()
-        .indexOf(item.blankTarget.toLowerCase());
+      const idx = findWordMatchIndex(item.sentence, item.blankTarget);
       const before = idx > 0 ? item.sentence.slice(0, idx).trim() : "";
       const after =
         idx >= 0 ? item.sentence.slice(idx + item.blankTarget.length).trim() : "";

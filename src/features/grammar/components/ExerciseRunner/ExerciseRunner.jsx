@@ -239,6 +239,9 @@ function ExerciseRunner({
                 fillInputWrong: showResult && !savedAnswer?.ok,
               })}
             />
+            {exercise.cue && (
+              <span className={c("fillCue")}>({exercise.cue})</span>
+            )}
             <span>{exercise.suffix}</span>
           </div>
           {!isTest && !showResult && (
