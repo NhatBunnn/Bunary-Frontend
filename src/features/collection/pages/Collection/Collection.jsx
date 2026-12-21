@@ -1,29 +1,36 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faFolder,
   faFolderOpen,
   faLayerGroup,
-  faLinkSlash,
   faSearch,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 import TitleSection from "@/components/TitleSection";
 import Button from "@/components/Button/Button";
 import Loading from "@/components/Loading/Loading";
-import WordSet from "@/components/WordSet";
 import { ConfirmDialog } from "@/components/index";
 import { CreateCollectContext } from "@/context/CreateCollectionProvider";
 import { useFetcher } from "@/api/fetcher";
 import useAppBase from "@/hooks/useAppBase";
 import useMyCollectionList from "@/features/collection/hooks/useMyCollectionList";
 import useCollection from "@/features/collection/hooks/useCollection";
+import {
+  getCollectionItems,
+  removeCollectionItem,
+} from "@/features/collection/api/collectionApi";
+import CollectionItemCard, {
+  COLLECTION_FILTER_TABS,
+} from "@/features/collection/components/CollectionItemCard/CollectionItemCard";
 import { bindClass } from "@/utils/classnames";
 import styles from "./Collection.module.css";
 
 const c = bindClass(styles);
 
 function Collection() {
+  const navigate = useNavigate();
   const { openCreateCollect, handleToggleCreateCollect } =
     useContext(CreateCollectContext);
   const { loading, myCollectionList, setMyCollectionList, fetchCollections } =
@@ -34,14 +41,14 @@ function Collection() {
 
   const [selectedId, setSelectedId] = useState(null);
   const [collectionQuery, setCollectionQuery] = useState("");
-  const [wordSetQuery, setWordSetQuery] = useState("");
-  const [wordSets, setWordSets] = useState([]);
-  const [loadingWordSets, setLoadingWordSets] = useState(false);
+  const [itemQuery, setItemQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("ALL");
+  const [items, setItems] = useState([]);
+  const [loadingItems, setLoadingItems] = useState(false);
 
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const prevCreateOpenRef = useRef(openCreateCollect);
 
-  // Refetch collections when CreateCollection modal closes after being open
   useEffect(() => {
     if (prevCreateOpenRef.current && !openCreateCollect) {
       fetchCollections();
@@ -49,11 +56,10 @@ function Collection() {
     prevCreateOpenRef.current = openCreateCollect;
   }, [openCreateCollect, fetchCollections]);
 
-  // Auto-select the first collection when list loads or current selection is removed
   useEffect(() => {
     if (myCollectionList.length === 0) {
       setSelectedId(null);
-      setWordSets([]);
+      setItems([]);
       return;
     }
     const stillExists = myCollectionList.some((item) => item.id === selectedId);
@@ -62,21 +68,21 @@ function Collection() {
     }
   }, [myCollectionList, selectedId]);
 
-  const fetchWordSetsInCollection = useCallback(
+  const fetchItemsInCollection = useCallback(
     async (collectionId) => {
       if (!collectionId) return;
-      setLoadingWordSets(true);
+      setLoadingItems(true);
       try {
-        const res = await fetcher({
-          url: `/api/v1/collections/${collectionId}/wordsets`,
-          method: "POST",
+        const res = await getCollectionItems(fetcher, collectionId, {
+          page: 0,
+          size: 100,
         });
-        setWordSets(res.data || []);
+        setItems(Array.isArray(res?.data) ? res.data : []);
       } catch (e) {
-        showNotification(te(e.errorCode), "error");
-        setWordSets([]);
+        showNotification(te(e.errorCode) || "Không thể tải danh sách mục", "error");
+        setItems([]);
       } finally {
-        setLoadingWordSets(false);
+        setLoadingItems(false);
       }
     },
     [fetcher, showNotification, te]
@@ -84,10 +90,11 @@ function Collection() {
 
   useEffect(() => {
     if (selectedId) {
-      setWordSetQuery("");
-      fetchWordSetsInCollection(selectedId);
+      setItemQuery("");
+      setActiveTab("ALL");
+      fetchItemsInCollection(selectedId);
     }
-  }, [selectedId, fetchWordSetsInCollection]);
+  }, [selectedId, fetchItemsInCollection]);
 
   const filteredCollections = useMemo(() => {
     const q = collectionQuery.trim().toLowerCase();
@@ -102,13 +109,31 @@ function Collection() {
     [myCollectionList, selectedId]
   );
 
-  const filteredWordSets = useMemo(() => {
-    const q = wordSetQuery.trim().toLowerCase();
-    if (!q) return wordSets;
-    return wordSets.filter((ws) =>
-      (ws.title || ws.name || "").toLowerCase().includes(q)
+  const tabCounts = useMemo(() => {
+    const counts = {};
+    for (const tab of COLLECTION_FILTER_TABS) {
+      counts[tab.key] = !tab.types
+        ? items.length
+        : items.filter((it) => tab.types.includes(it.itemType)).length;
+    }
+    return counts;
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    const tab = COLLECTION_FILTER_TABS.find((t) => t.key === activeTab);
+    const byType =
+      !tab || !tab.types
+        ? items
+        : items.filter((it) => tab.types.includes(it.itemType));
+
+    const q = itemQuery.trim().toLowerCase();
+    if (!q) return byType;
+    return byType.filter(
+      (it) =>
+        (it.title || "").toLowerCase().includes(q) ||
+        (it.subtitle || "").toLowerCase().includes(q)
     );
-  }, [wordSets, wordSetQuery]);
+  }, [items, activeTab, itemQuery]);
 
   const handleConfirmDeleteCollection = async () => {
     if (!confirmDeleteId) return;
@@ -118,17 +143,14 @@ function Collection() {
     setMyCollectionList((prev) => prev.filter((item) => item.id !== idToDelete));
   };
 
-  const handleRemoveWordSet = async (wordSetId) => {
+  const handleRemoveItem = async (collectionItemId) => {
     if (!selectedId) return;
     try {
-      await fetcher({
-        url: `/api/v1/collections/${selectedId}/wordsets/${wordSetId}`,
-        method: "DELETE",
-      });
-      setWordSets((prev) => prev.filter((ws) => ws.id !== wordSetId));
-      showNotification("Đã gỡ bộ từ vựng khỏi bộ sưu tập", "success");
+      await removeCollectionItem(fetcher, selectedId, collectionItemId);
+      setItems((prev) => prev.filter((item) => item.id !== collectionItemId));
+      showNotification("Đã gỡ khỏi bộ sưu tập", "success");
     } catch (e) {
-      showNotification(te(e.errorCode), "error");
+      showNotification(te(e.errorCode) || "Không thể gỡ mục này", "error");
     }
   };
 
@@ -212,7 +234,7 @@ function Collection() {
             </div>
           </aside>
 
-          {/* Right Panel: WordSets inside Selected Collection */}
+          {/* Right Panel: Items inside Selected Collection */}
           <section className={c("panel")}>
             {!selectedCollection ? (
               <div className={c("emptyState")}>
@@ -221,7 +243,7 @@ function Collection() {
                 </div>
                 <div className={c("emptyTitle")}>Chưa có bộ sưu tập nào</div>
                 <div className={c("emptyDesc")}>
-                  Hãy tạo bộ sưu tập đầu tiên để lưu trữ và phân loại các WordSet của bạn.
+                  Hãy tạo bộ sưu tập đầu tiên để lưu trữ WordSet, Topic, Ngữ pháp hoặc Luyện gõ của bạn.
                 </div>
                 <Button
                   label="Tạo bộ sưu tập"
@@ -238,7 +260,7 @@ function Collection() {
                     <div>
                       <h2 className={c("rightTitle")}>{selectedCollection.name}</h2>
                       <div className={c("rightSubtitle")}>
-                        Đang chứa {wordSets.length} bộ từ vựng
+                        Đang chứa {items.length} mục đã lưu
                       </div>
                     </div>
                   </div>
@@ -249,34 +271,45 @@ function Collection() {
                       <input
                         type="text"
                         className={c("searchInput")}
-                        placeholder="Tìm WordSet trong bộ..."
-                        value={wordSetQuery}
-                        onChange={(e) => setWordSetQuery(e.target.value)}
+                        placeholder="Tìm nội dung trong bộ..."
+                        value={itemQuery}
+                        onChange={(e) => setItemQuery(e.target.value)}
                       />
                     </div>
                   </div>
                 </div>
 
-                {loadingWordSets ? (
+                <div className="d-flex flex-wrap gap-2 mb-3">
+                  {COLLECTION_FILTER_TABS.map((tab) => {
+                    const isActive = activeTab === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        className={`btn btn-sm rounded-pill px-3 ${
+                          isActive ? "btn-primary" : "btn-outline-secondary"
+                        }`}
+                        onClick={() => setActiveTab(tab.key)}
+                      >
+                        {tab.label} ({tabCounts[tab.key] || 0})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {loadingItems ? (
                   <div style={{ padding: "32px 0" }}>
                     <Loading />
                   </div>
-                ) : filteredWordSets.length > 0 ? (
-                  <div className={c("wordsetList")}>
-                    {filteredWordSets.map((ws) => (
-                      <div key={ws.id} className={c("wordsetItem")}>
-                        <div className={c("wordsetCardWrap")}>
-                          <WordSet wordSet={ws} />
-                        </div>
-                        <button
-                          type="button"
-                          className={c("removeWsBtn")}
-                          title="Gỡ khỏi bộ sưu tập"
-                          onClick={() => handleRemoveWordSet(ws.id)}
-                        >
-                          <FontAwesomeIcon icon={faLinkSlash} />
-                        </button>
-                      </div>
+                ) : filteredItems.length > 0 ? (
+                  <div className="d-flex flex-column gap-3">
+                    {filteredItems.map((item) => (
+                      <CollectionItemCard
+                        key={item.id}
+                        item={item}
+                        onNavigate={(route) => navigate(route)}
+                        onRemove={handleRemoveItem}
+                      />
                     ))}
                   </div>
                 ) : (
@@ -285,14 +318,14 @@ function Collection() {
                       <FontAwesomeIcon icon={faLayerGroup} />
                     </div>
                     <div className={c("emptyTitle")}>
-                      {wordSetQuery
-                        ? "Không tìm thấy WordSet phù hợp"
+                      {itemQuery || activeTab !== "ALL"
+                        ? "Không tìm thấy nội dung phù hợp"
                         : "Bộ sưu tập này đang trống"}
                     </div>
                     <div className={c("emptyDesc")} style={{ marginBottom: 0 }}>
-                      {wordSetQuery
-                        ? "Thử tìm kiếm với từ khóa khác."
-                        : "Bạn có thể thêm WordSet vào bộ sưu tập này từ trang danh sách WordSet."}
+                      {itemQuery || activeTab !== "ALL"
+                        ? "Thử tìm kiếm với từ khóa hoặc bộ lọc khác."
+                        : "Bạn có thể lưu WordSet, Topic, Ngữ pháp hoặc bài Luyện gõ vào bộ sưu tập này."}
                     </div>
                   </div>
                 )}

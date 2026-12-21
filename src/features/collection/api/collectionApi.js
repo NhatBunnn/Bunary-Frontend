@@ -133,3 +133,48 @@ export const removeCollectionAndWordSet = async (arg1, arg2, arg3) => {
     method: "DELETE",
   });
 };
+
+export const getCollectionItems = async (f = defaultFetcher, collectionId, options = {}) => {
+  const { types = [], page = 0, size = 50, sort = "sortOrder,asc" } = options;
+  const params = { page, size, sort };
+  if (Array.isArray(types) && types.length > 0) {
+    params.type = types.join(",");
+  }
+  return await f({
+    url: `/api/v1/collections/${collectionId}/items`,
+    method: "GET",
+    params,
+  });
+};
+
+export const addCollectionItem = async (f = defaultFetcher, collectionId, { itemType, itemId }) => {
+  return await f({
+    url: `/api/v1/collections/${collectionId}/items`,
+    method: "POST",
+    data: { itemType, itemId },
+    body: { itemType, itemId },
+  });
+};
+
+export const removeCollectionItem = async (f = defaultFetcher, collectionId, collectionItemId) => {
+  return await f({
+    url: `/api/v1/collections/${collectionId}/items/${collectionItemId}`,
+    method: "DELETE",
+  });
+};
+
+export const removeCollectionItemByTarget = async (f = defaultFetcher, collectionId, { itemType, itemId }) => {
+  return await f({
+    url: `/api/v1/collections/${collectionId}/items`,
+    method: "DELETE",
+    params: { itemType, itemId },
+  });
+};
+
+export const getCollectionMembership = async (f = defaultFetcher, { itemType, itemId }) => {
+  return await f({
+    url: `/api/v1/collections/me/membership`,
+    method: "GET",
+    params: { itemType, itemId },
+  });
+};

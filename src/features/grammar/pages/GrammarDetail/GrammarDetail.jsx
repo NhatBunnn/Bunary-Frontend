@@ -20,6 +20,7 @@ import { fetchGrammarCollectionDetail } from "../../services/grammarApi";
 import { normalizeLessonSections } from "../../utils/grammarBlocks";
 import { getCanonicalAvailableTypes } from "../../utils/grammarAdapter";
 import StudySetupModal from "../../components/StudySetupModal/StudySetupModal";
+import { SaveToCollectionButton } from "@/features/collection/components";
 
 const c = bindClass(styles);
 const ec = bindClass(editorStyles);
@@ -290,9 +291,19 @@ function GrammarDetail() {
             <ArrowLeft size={16} />
             Quay lại lộ trình
           </button>
-          <span className={c("stepPill")}>
-            {doneInCollection} / {lessons.length} thẻ đã hoàn thành
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {Number.isFinite(Number(collection.dbId ?? collection.id)) && (
+              <SaveToCollectionButton
+                itemType="GRAMMAR_COLLECTION"
+                itemId={Number(collection.dbId ?? collection.id)}
+                title={collection.vi || collection.en}
+                className={c("backBtn")}
+              />
+            )}
+            <span className={c("stepPill")}>
+              {doneInCollection} / {lessons.length} thẻ đã hoàn thành
+            </span>
+          </div>
         </div>
 
         <section className={c("card")}>
@@ -473,6 +484,14 @@ function GrammarDetail() {
         </div>
 
         <div className={ec("topRight")}>
+          {Number.isFinite(Number(activeLesson.dbId ?? activeLesson.id)) && (
+            <SaveToCollectionButton
+              itemType="GRAMMAR_LESSON"
+              itemId={Number(activeLesson.dbId ?? activeLesson.id)}
+              title={activeLesson.vi || activeLesson.en}
+              className={ec("btnSecondary")}
+            />
+          )}
           {(activeLesson.canonicalExercises?.length > 0 ||
             activeLesson.exercises?.length > 0) && (
             <>

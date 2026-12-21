@@ -13,6 +13,7 @@ import {
   User,
 } from "lucide-react";
 import styles from "../../styles/SentenceTyping.module.css";
+import { SaveToCollectionButton } from "@/features/collection/components";
 import { bindClass } from "@/utils/classnames";
 import { loadDoneLessons, TOPICS } from "../../data/sentenceTypingData";
 import {
@@ -341,6 +342,14 @@ function SentenceLessonDetail() {
         </button>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {Number.isFinite(Number(lesson.id)) && (
+            <SaveToCollectionButton
+              itemType="TYPING_LESSON"
+              itemId={Number(lesson.id)}
+              title={lesson.title}
+              className={c("btn")}
+            />
+          )}
           <button
             type="button"
             className={c("btn")}

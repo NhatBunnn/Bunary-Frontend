@@ -4,6 +4,7 @@ import { ArrowLeft, Folder, Globe, Lock, Plus, Star, X } from "lucide-react";
 import { useFetcher } from "@api/fetcher";
 import { useMyWordSetList } from "@/features/wordsets/hooks";
 import { WordSet } from "@/features/wordsets/components";
+import { SaveToCollectionButton } from "@/features/collection/components";
 import styles from "./WordSetList.module.css";
 import { bindClass } from "@/utils/classnames";
 
@@ -93,6 +94,14 @@ function WordSetTopicDetail() {
           <ArrowLeft size={15} /> Tất cả bộ từ vựng
         </button>
 
+        {Number.isFinite(Number(topic.id)) && (
+          <SaveToCollectionButton
+            itemType="WORDSET_TOPIC"
+            itemId={Number(topic.id)}
+            title={topic.title}
+            className={c("secondaryBtn")}
+          />
+        )}
         {topic.isOwner && (
           <button
             type="button"

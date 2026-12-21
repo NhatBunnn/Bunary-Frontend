@@ -22,6 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import styles from "../../styles/SentenceTyping.module.css";
+import { SaveToCollectionButton } from "@/features/collection/components";
 import { bindClass } from "@/utils/classnames";
 import {
   LEVEL_INFO,
@@ -292,6 +293,14 @@ function SentenceTopics() {
             Tất cả chủ đề
           </button>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            {Number.isFinite(Number(activeTopic.id)) && (
+              <SaveToCollectionButton
+                itemType="TYPING_TOPIC"
+                itemId={Number(activeTopic.id)}
+                title={activeTopic.titleVi || activeTopic.vi || activeTopic.title}
+                className={c("btn")}
+              />
+            )}
             <button
               type="button"
               className={c("btn")}
