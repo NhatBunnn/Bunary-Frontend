@@ -2,9 +2,10 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #f3f4f6;
+  background: var(--panel);
+  border: 1px solid var(--line);
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -17,25 +18,25 @@
 .tabBtn {
   border: none;
   background: transparent;
-  color: #4b5563;
+  color: var(--ink-soft);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 7px 14px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .tabBtn:hover {
-  color: #111827;
+  color: var(--ink);
 }
 
 .tabBtn.active {
-  background: #ffffff;
-  color: #0284c7;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-card);
 }
 
 @media (max-width: 768px) {

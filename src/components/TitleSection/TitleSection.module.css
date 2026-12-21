@@ -18,11 +18,13 @@
 
 .title {
   font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
 }
 
 .subtitle {
-  font-size: 14px;
-  color: #666666;
+  font-size: 13.5px;
+  color: var(--ink-soft);
 }
 
 @media (max-width: 576px) {
@@ -50,14 +52,15 @@
 }
 
 .iconWrapper {
-  width: 45px;
-  height: 45px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 10px;
-  background: var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-border);
 }
 
 .icon {
@@ -65,12 +68,11 @@
   height: 100%;
   object-fit: cover;
   border-radius: 4px;
-  
 }
 
 .iconComponent {
-  font-size: 24px;
-  color: #fff;
+  font-size: 19px;
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;

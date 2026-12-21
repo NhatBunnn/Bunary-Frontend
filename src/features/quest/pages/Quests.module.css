@@ -1,19 +1,19 @@
 .questsContainer {
-  min-height: calc(100vh - 63px);
-  padding: 28px 20px 64px;
+  min-height: calc(100vh - 120px);
+  padding: 0 0 32px;
   max-width: 1120px;
   margin: 0 auto;
 }
 
 /* Hero Banner */
 .heroBanner {
-  background: linear-gradient(135deg, #4338ca 0%, #6366f1 50%, #7c3aed 100%);
-  border-radius: 20px;
+  background: linear-gradient(135deg, #8f6cf7 0%, var(--primary) 55%, #4f34c9 100%);
+  border-radius: var(--radius-lg);
   padding: 28px 30px;
   color: #ffffff;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.22);
+  box-shadow: var(--shadow-card);
   margin-bottom: 24px;
 }
 

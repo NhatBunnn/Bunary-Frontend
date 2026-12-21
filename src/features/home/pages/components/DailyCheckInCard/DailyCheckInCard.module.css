@@ -3,18 +3,18 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 6px 10px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 7px 12px;
+  box-shadow: var(--shadow-card);
 }
 
 .skeletonStrip {
   width: 280px;
   height: 32px;
   border-radius: 10px;
-  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background: linear-gradient(90deg, var(--panel) 25%, var(--line) 50%, var(--panel) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
@@ -37,14 +37,14 @@
 .miniDot {
   width: 26px;
   height: 26px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--panel);
+  color: var(--ink-soft);
   border: 1px solid transparent;
   position: relative;
   user-select: none;
@@ -52,15 +52,15 @@
 }
 
 .miniDot.checked {
-  background: #ecfdf5;
-  color: #059669;
-  border-color: #a7f3d0;
+  background: var(--success-tint);
+  color: var(--success);
+  border-color: #9de4dc;
 }
 
 .miniDot.today {
-  background: #e0f2fe;
-  color: #0284c7;
-  border-color: #7dd3fc;
+  background: var(--primary-tint);
+  color: var(--primary);
+  border-color: var(--primary-border);
 }
 
 .miniDot.hasMilestone::after {
@@ -69,33 +69,34 @@
   top: -6px;
   right: -4px;
   font-size: 8.5px;
-  font-weight: 700;
-  background: #fef3c7;
-  color: #d97706;
+  font-weight: 800;
+  background: var(--accent-tint);
+  color: var(--accent-dark);
   padding: 0 3px;
   border-radius: 4px;
   line-height: 1.25;
-  border: 1px solid #fde68a;
+  border: 1px solid #ffd5b5;
 }
 
 .miniDot.milestoneClaimed::after {
-  background: #ecfdf5;
-  color: #059669;
-  border-color: #a7f3d0;
+  background: var(--success-tint);
+  color: var(--success);
+  border-color: #9de4dc;
 }
 
 .checkInBtn {
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 7px 14px;
   font-size: 12.5px;
-  font-weight: 600;
-  background: linear-gradient(135deg, var(--color-primary, #4facfe), #2d9bf0);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--primary);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.28);
+  box-shadow: 0 2px 0 var(--primary-dark);
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .checkInBtn:hover:not(:disabled) {

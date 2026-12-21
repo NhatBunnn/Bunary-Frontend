@@ -8,9 +8,10 @@ import YtLessonSlider from "@/features/ytLessons/components/YtLessonSlider/YtLes
 import Tabs from "../components/Tabs/Tabs";
 import DailyCheckInCard from "../components/DailyCheckInCard/DailyCheckInCard";
 import TodayPlanCard from "../components/TodayPlanCard/TodayPlanCard";
+import TypingLessonList from "../components/TypingLessonList/TypingLessonList";
 import {
   faArrowRight,
-  faFire,
+  faKeyboard,
   faStar,
   faVideo,
 } from "@fortawesome/free-solid-svg-icons";
@@ -40,18 +41,18 @@ function Homepage() {
       </TitleSection>
       <YtLessonSlider />
       <TitleSection
-        icon={faFire}
-        title="Phổ biến nhất"
-        subtitle="What others are learning"
+        icon={faKeyboard}
+        title="Các bài luyện viết"
+        subtitle="Luyện viết câu & phản xạ tiếng Anh"
       >
         <Button
           label="Xem chi tiết"
-          to="/wordsets"
+          to="/sentence-typing"
           variant="plain"
           endIcon={<FontAwesomeIcon icon={faArrowRight} />}
         />
       </TitleSection>
-      <WordSetList />
+      <TypingLessonList />
       <TitleSection
         icon={faStar}
         title="Mới nhất"

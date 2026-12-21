@@ -61,7 +61,11 @@ function DefaultLayout({ children }) {
             {children}
           </div>
         </main>
-        <div style={{ flex: "0 0 217px" }} className="d-none d-xl-block" />
+        {/* Symmetric right spacer matching left sidebar width to center lesson content */}
+        <div
+          className={c("rightSpacer", "d-none d-xl-block")}
+          aria-hidden="true"
+        />
       </div>
     </div>
   );

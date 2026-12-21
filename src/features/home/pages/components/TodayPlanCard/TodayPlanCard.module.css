@@ -1,13 +1,13 @@
 .todayPlanCard {
-  margin-top: 14px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 14px 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  margin-top: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .topRow {
@@ -21,15 +21,15 @@
 .titleGroup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .iconBox {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--color-primary-light, #eef2ff);
-  color: var(--color-primary, #4f46e5);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-tint);
+  color: var(--primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,15 +37,15 @@
 }
 
 .title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #111827;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
   line-height: 1.25;
 }
 
 .subtitle {
-  font-size: 12px;
-  color: #6b7280;
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .planLink {
@@ -53,30 +53,30 @@
   align-items: center;
   gap: 4px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-primary, #4f46e5);
+  font-weight: 800;
+  color: var(--primary);
   text-decoration: none;
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
   transition: background-color 0.15s ease;
 }
 
 .planLink:hover {
-  background: var(--color-primary-light, #eef2ff);
+  background: var(--primary-tint);
 }
 
 .progressTrack {
   width: 100%;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: var(--panel);
   overflow: hidden;
 }
 
 .progressFill {
   height: 100%;
   border-radius: 999px;
-  background: var(--color-primary, #4f46e5);
+  background: var(--primary);
   transition: width 0.25s ease;
 }
 
@@ -90,25 +90,25 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 11px;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
-  background: #f9fafb;
-  color: #1f2937;
-  font-size: 12.5px;
-  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .chip:hover {
-  background: #ffffff;
-  border-color: #d1d5db;
+  background: var(--surface);
+  border-color: var(--primary-border);
 }
 
 .chip.done {
-  background: #f8fafc;
-  color: #9ca3af;
+  background: var(--bg);
+  color: var(--ink-faint);
 }
 
 .chip.done .chipLabel {

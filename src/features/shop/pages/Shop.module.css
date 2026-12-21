@@ -1,9 +1,9 @@
 .shopPage {
-  min-height: calc(100vh - 63px);
-  max-width: 1220px;
+  min-height: calc(100vh - 120px);
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 20px 64px;
-  color: #0f172a;
+  padding: 0 0 32px;
+  color: var(--ink);
 }
 
 /* Top Bar */
@@ -21,14 +21,14 @@
   align-items: center;
   gap: 10px;
   font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 800;
+  color: var(--ink);
   margin: 0 0 4px;
 }
 
 .pageSubtitle {
   font-size: 14px;
-  color: #64748b;
+  color: var(--ink-soft);
   margin: 0;
 }
 
@@ -44,24 +44,25 @@
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .balancePill small {
-  font-weight: 500;
-  color: #64748b;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .sparkPill {
-  color: #d97706;
+  color: var(--accent-dark);
 }
 
 .crystalPill {
-  color: #0284c7;
+  color: var(--primary);
 }
 
 .topupBtn {
@@ -69,18 +70,20 @@
   align-items: center;
   gap: 5px;
   padding: 7px 12px;
-  border-radius: 10px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #334155;
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .topupBtn:hover {
-  background: #e2e8f0;
+  background: var(--primary-tint);
+  border-color: var(--primary-border);
+  color: var(--primary);
 }
 
 .inventoryBtn {

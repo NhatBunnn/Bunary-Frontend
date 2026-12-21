@@ -1,10 +1,10 @@
-/* Common */
+/* Fluenta-inspired Unified Header */
 .header {
-  height: 63px;
-  background-color: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+  height: 64px;
+  background-color: rgba(250, 249, 253, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(43, 33, 64, 0.04);
   position: fixed;
   top: 0;
   left: 0;
@@ -12,24 +12,29 @@
   z-index: 100;
 }
 
-/* toggle */
 .toggle {
   margin-right: 10px;
+  color: var(--ink);
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease;
 }
 
-/* Action */
+.toggle:hover {
+  background-color: var(--panel);
+}
+
 .actions {
   height: 40px;
 }
 
-/* Action__not-logged-in */
-.not-logged-in {
-}
+.not-logged-in {}
+.btn-login {}
 
-.btn-login {
-}
-
-/* Action__logged-in */
 .logged-in {
   width: 100%;
   gap: 10px;
@@ -41,13 +46,13 @@
 }
 
 .actions .account-dropdown {
-  background-color: var(--color-white);
+  background-color: var(--surface);
   position: absolute;
   right: 0;
   top: 48px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-elevated);
   z-index: 110;
   min-width: 248px;
   max-width: calc(100vw - 24px);
@@ -61,7 +66,7 @@
 
 .dropdown-content hr {
   margin: 6px 0;
-  border-color: #eef2f6;
+  border-color: var(--line);
   opacity: 1;
 }
 
@@ -72,37 +77,39 @@
 .logout {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
-  color: #1e293b;
+  font-weight: 600;
+  color: var(--ink);
   transition: background-color 0.15s ease, color 0.15s ease;
   cursor: pointer;
 }
 
 .admin-link {
-  color: #4f46e5;
-  font-weight: 600;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .admin-link:hover {
-  background-color: #eef2ff;
-  color: #4338ca;
+  background-color: var(--primary-tint);
+  color: var(--primary-dark);
 }
 
 .personal-page:hover,
-.setting:hover {
-  background-color: #f1f5f9;
-  color: #0284c7;
+.setting:hover,
+.theme:hover {
+  background-color: var(--panel);
+  color: var(--primary);
 }
 
 .logout {
-  color: #dc2626;
-  font-weight: 500;
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .logout:hover {
-  background-color: #fef2f2;
+  background-color: var(--danger-tint);
 }
 
 .info {
@@ -110,8 +117,17 @@
   flex: 1;
 }
 
-.name,
+.name {
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .email {
+  font-size: 12.5px;
+  color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -121,13 +137,10 @@
   display: none;
 }
 
-.store {
-  font-size: 22px;
-}
-
-.icon{
-  font-size: 22px;
+.icon {
+  font-size: 20px;
   cursor: pointer;
+  color: var(--ink-soft);
 }
 
 .store {
@@ -136,68 +149,62 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  color: var(--color-gray-500);
+  color: var(--ink-soft);
 }
 
 .crystalBadge {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  background: linear-gradient(135deg, rgba(79, 172, 254, 0.12), rgba(0, 242, 254, 0.18));
-  border: 1px solid rgba(79, 172, 254, 0.45);
+  padding: 6px 12px;
+  background: var(--primary-tint);
+  border: 1px solid var(--primary-border);
   border-radius: var(--radius-round);
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.15);
+  transition: all 0.15s ease;
   text-decoration: none;
-  color: #0077cc;
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 13.5px;
 }
 
 .crystalBadge:hover {
-  background: linear-gradient(135deg, rgba(79, 172, 254, 0.22), rgba(0, 242, 254, 0.3));
-  border-color: #0077cc;
+  background: #e5dcfe;
+  border-color: var(--primary);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
-  color: #005fa3;
+  color: var(--primary-dark);
 }
 
 .crystalIcon {
   font-size: 15px;
   line-height: 1;
-  filter: drop-shadow(0 0 4px rgba(0, 198, 255, 0.6));
 }
 
 .crystalAmount {
-  letter-spacing: 0.3px;
-  font-family: Roboto-Medium, sans-serif;
+  letter-spacing: 0.2px;
 }
 
 .streakBadge {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.14), rgba(249, 115, 22, 0.2));
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  padding: 6px 12px;
+  background: var(--accent-tint);
+  border: 1px solid #ffd5b5;
   border-radius: var(--radius-round);
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.14);
+  transition: all 0.15s ease;
   text-decoration: none;
-  color: #c2410c;
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--accent-dark);
+  font-weight: 800;
+  font-size: 13.5px;
 }
 
 .streakBadge:hover {
-  background: linear-gradient(135deg, rgba(251, 146, 60, 0.24), rgba(249, 115, 22, 0.32));
-  border-color: #ea580c;
+  background: #ffe4cc;
+  border-color: var(--accent);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
-  color: #9a3412;
+  color: #b85614;
 }
 
 .streakIcon {
@@ -206,33 +213,29 @@
 }
 
 .streakAmount {
-  letter-spacing: 0.3px;
-  font-family: Roboto-Medium, sans-serif;
+  letter-spacing: 0.2px;
 }
 
 .adminBadge {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), rgba(79, 70, 229, 0.22));
-  border: 1px solid rgba(79, 70, 229, 0.45);
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--radius-round);
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.14);
+  transition: all 0.15s ease;
   text-decoration: none;
-  color: #4338ca;
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13.5px;
 }
 
 .adminBadge:hover {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(79, 70, 229, 0.32));
-  border-color: #4f46e5;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
-  color: #3730a3;
+  background: var(--primary-tint);
+  border-color: var(--primary-border);
+  color: var(--primary);
 }
 
 .adminIcon {
@@ -242,7 +245,6 @@
 
 .adminText {
   letter-spacing: 0.2px;
-  font-family: Roboto-Medium, sans-serif;
 }
 
 @media (max-width: 576px) {
@@ -268,4 +270,3 @@
     display: flex;
   }
 }
-

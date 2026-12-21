@@ -1,12 +1,12 @@
 .profilePage {
-  background-color: #f8fafc;
+  background-color: var(--bg);
   min-height: 100vh;
-  padding: 2rem 1.5rem 4rem;
-  color: #0f172a;
+  padding: 0 0 3rem;
+  color: var(--ink);
 }
 
 .container {
-  max-width: 1180px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -22,53 +22,53 @@
   top: 84px;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .presetCard {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 0.85rem 1rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow-card);
 }
 
 .presetTitle {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
-  margin-bottom: 0.55rem;
+  color: var(--ink-faint);
+  margin-bottom: 0.6rem;
 }
 
 .presetRow {
   display: flex;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .presetBtn {
   flex: 1;
-  padding: 0.42rem 0.5rem;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #475569;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-soft);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .presetBtn:hover {
-  border-color: #cbd5e1;
-  color: #0f172a;
+  border-color: var(--primary-border);
+  color: var(--ink);
 }
 
 .presetBtn.active {
-  background: #eef2ff;
-  border-color: #c7d2fe;
-  color: #4f46e5;
+  background: var(--primary-tint);
+  border-color: var(--primary-border);
+  color: var(--primary);
 }
 
 .rightCol {
@@ -81,33 +81,34 @@
 .topNavTabs {
   display: inline-flex;
   align-self: flex-start;
-  background: #f1f5f9;
+  background: var(--surface);
   padding: 4px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
   gap: 4px;
 }
 
 .navTabBtn {
-  padding: 0.48rem 1.1rem;
+  padding: 0.5rem 1.15rem;
   border-radius: 9px;
   border: none;
   background: transparent;
-  color: #64748b;
-  font-size: 0.86rem;
-  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .navTabBtn:hover {
-  color: #0f172a;
+  color: var(--ink);
 }
 
 .navTabBtn.active {
-  background: #ffffff;
-  color: #4f46e5;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  background: var(--primary-tint);
+  color: var(--primary);
 }
 
 .mainContent {
