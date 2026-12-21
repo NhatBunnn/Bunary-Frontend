@@ -33,6 +33,7 @@ import ChangelogDashboard from "@/features/admin/pages/ChangelogDashboard/Change
 import Homepage from "@/features/home/pages/Homepage/Homepage";
 import MyWordSets from "@/features/home/pages/MyWordSets/MyWordSets";
 import WordSetList from "@/features/home/pages/WordSetList/WordSetList";
+import WordSetTopicDetail from "@/features/home/pages/WordSetList/WordSetTopicDetail";
 import TermPage from "@/features/wordsets/pages/Term/Term";
 import ProfileLayout from "@layouts/ProfileLayout/ProfileLayout";
 import FlashCard from "@/features/learning/pages/FlashCard/FlashCard";
@@ -54,6 +55,7 @@ import GrammarRoadmap from "@/features/grammar/pages/GrammarRoadmap/GrammarRoadm
 import GrammarDetail from "@/features/grammar/pages/GrammarDetail/GrammarDetail";
 import GrammarPractice from "@/features/grammar/pages/GrammarPractice/GrammarPractice";
 import SentenceTopics from "@/features/sentenceTyping/pages/SentenceTopics/SentenceTopics";
+import SentenceLessonDetail from "@/features/sentenceTyping/pages/SentenceLessonDetail/SentenceLessonDetail";
 import SentenceStudio from "@/features/sentenceTyping/pages/SentenceStudio/SentenceStudio";
 import DictionaryPage from "@/features/dictionary/pages/DictionaryPage/DictionaryPage";
 import DictionaryMockup from "@/features/dictionary/pages/DictionaryMockup/DictionaryMockup";
@@ -80,9 +82,11 @@ const privateRoutes = [
   { path: "/grammar/:stt/:subId/practice", Page: GrammarPractice, Layout: DefaultLayout },
   { path: "/sentence-typing", Page: SentenceTopics, Layout: DefaultLayout },
   { path: "/sentence-typing/:topicId", Page: SentenceTopics, Layout: DefaultLayout },
-  { path: "/sentence-typing/:topicId/:lessonId", Page: SentenceStudio, Layout: DefaultLayout },
+  { path: "/sentence-typing/:topicId/:lessonId", Page: SentenceLessonDetail, Layout: DefaultLayout },
+  { path: "/sentence-typing/:topicId/:lessonId/practice", Page: SentenceStudio, Layout: DefaultLayout },
   { path: "/my-wordsets", Page: MyWordSets, Layout: DefaultLayout },
   { path: "/wordsets", Page: WordSetList, Layout: DefaultLayout },
+  { path: "/wordsets/topics/:topicId", Page: WordSetTopicDetail, Layout: DefaultLayout },
   { path: "/dictionary", Page: DictionaryMockup, Layout: DefaultLayout },
   { path: "/dictionary-old", Page: DictionaryPage, Layout: DefaultLayout },
 

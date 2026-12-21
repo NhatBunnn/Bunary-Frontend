@@ -24,7 +24,13 @@ import {
   TOPICS,
 } from "../../data/sentenceTypingData";
 import {
+  findUserStandaloneLesson,
+  findUserTopic,
+  STANDALONE_TOPIC_KEY,
+} from "../../data/userTypingData";
+import {
   fetchPublishedTypingTopicDetail,
+  fetchStandaloneTypingLesson,
   submitTypingAttempt,
 } from "../../services/typingApi";
 import ModePickerDialog, {
@@ -98,9 +104,43 @@ function SentenceStudio() {
 
   const [remoteTopic, setRemoteTopic] = useState(null);
 
+  const [remoteStandalone, setRemoteStandalone] = useState(null);
+
+  const standaloneMatch = useMemo(
+    () =>
+      topicId === STANDALONE_TOPIC_KEY
+        ? remoteStandalone || findUserStandaloneLesson(lessonId)
+        : null,
+    [topicId, remoteStandalone, lessonId]
+  );
+
   useEffect(() => {
     let active = true;
     if (!topicId) return;
+    if (topicId === STANDALONE_TOPIC_KEY) {
+      if (!lessonId) return;
+      fetchStandaloneTypingLesson(lessonId)
+        .then((lessonData) => {
+          if (active && lessonData) {
+            setRemoteStandalone({
+              topic: {
+                id: STANDALONE_TOPIC_KEY,
+                slug: STANDALONE_TOPIC_KEY,
+                title: "Bài học tự tạo",
+                titleVi: "Bài lẻ",
+                lessons: [lessonData],
+              },
+              lesson: lessonData,
+            });
+          }
+        })
+        .catch(() => {
+          // Fallback to local storage
+        });
+      return () => {
+        active = false;
+      };
+    }
     fetchPublishedTypingTopicDetail(topicId)
       .then((data) => {
         if (active && data) setRemoteTopic(data);
@@ -111,22 +151,25 @@ function SentenceStudio() {
     return () => {
       active = false;
     };
-  }, [topicId]);
+  }, [topicId, lessonId]);
 
   const topic = useMemo(
     () =>
+      standaloneMatch?.topic ||
       remoteTopic ||
       TOPICS.find(
         (t) => t.slug === topicId || String(t.id) === String(topicId)
-      ),
-    [remoteTopic, topicId]
+      ) ||
+      findUserTopic(topicId),
+    [standaloneMatch, remoteTopic, topicId]
   );
   const lesson = useMemo(
     () =>
+      standaloneMatch?.lesson ||
       topic?.lessons.find(
         (l) => l.slug === lessonId || String(l.id) === String(lessonId)
       ),
-    [topic, lessonId]
+    [standaloneMatch, topic, lessonId]
   );
 
   const availableParts = useMemo(() => extractLessonParts(lesson), [lesson]);
@@ -642,7 +685,11 @@ function SentenceStudio() {
               type="button"
               className={c("btn")}
               onClick={() =>
-                navigate(`/sentence-typing/${topic.slug || topic.id}`)
+                navigate(
+                  `/sentence-typing/${topic.slug || topic.id}/${
+                    lesson.slug || lesson.id
+                  }`
+                )
               }
             >
               <ArrowLeftIcon size={15} />
@@ -698,7 +745,7 @@ function SentenceStudio() {
                   navigate(
                     `/sentence-typing/${topic.slug || topic.id}/${
                       nextLesson.slug || nextLesson.id
-                    }?mode=shadow`
+                    }/practice?mode=shadow`
                   );
                 }}
               >
@@ -740,7 +787,11 @@ function SentenceStudio() {
               type="button"
               className={c("btn")}
               onClick={() =>
-                navigate(`/sentence-typing/${topic.slug || topic.id}`)
+                navigate(
+                  `/sentence-typing/${topic.slug || topic.id}/${
+                    lesson.slug || lesson.id
+                  }`
+                )
               }
             >
               <ArrowLeftIcon size={15} />

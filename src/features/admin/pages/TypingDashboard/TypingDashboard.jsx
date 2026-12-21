@@ -93,6 +93,7 @@ function TypingDashboard() {
   const [originalSlug, setOriginalSlug] = useState(null);
   const [activeLessonIdx, setActiveLessonIdx] = useState(0);
   const [lessonTab, setLessonTab] = useState("sentences"); // sentences | ai | json
+  const [extraMaxPart, setExtraMaxPart] = useState(3);
 
   // AI state
   const [aiCount, setAiCount] = useState(5);
@@ -595,7 +596,15 @@ function TypingDashboard() {
                   </button>
                 </div>
 
-                {lessonTab === "sentences" && (
+                {lessonTab === "sentences" && (() => {
+                  const maxPart = Math.max(
+                    3,
+                    extraMaxPart,
+                    ...(activeLesson.sentences || []).map(
+                      (item) => Number(item.partNumber) || 1
+                    )
+                  );
+                  return (
                   <div>
                     {(activeLesson.sentences || []).map((s, sIdx) => (
                       <div key={sIdx} className={c("sentenceRow")}>
@@ -687,25 +696,52 @@ function TypingDashboard() {
                         </div>
                         <div className={c("grid2")}>
                           <div className={c("field")}>
-                            <label className={c("label")}>Đoạn (Part 1 / 2 / 3)</label>
-                            <select
-                              className={c("select")}
-                              value={s.partNumber || 1}
-                              onChange={(e) =>
-                                updateActiveLesson((l) => {
-                                  const arr = [...l.sentences];
-                                  arr[sIdx] = {
-                                    ...arr[sIdx],
-                                    partNumber: Number(e.target.value),
-                                  };
-                                  return { ...l, sentences: arr };
-                                })
-                              }
-                            >
-                              <option value={1}>Đoạn 1</option>
-                              <option value={2}>Đoạn 2</option>
-                              <option value={3}>Đoạn 3</option>
-                            </select>
+                            <label className={c("label")}>Đoạn (Part)</label>
+                            <div style={{ display: "flex", gap: 6 }}>
+                              <select
+                                className={c("select")}
+                                style={{ flex: 1 }}
+                                value={s.partNumber || 1}
+                                onChange={(e) =>
+                                  updateActiveLesson((l) => {
+                                    const arr = [...l.sentences];
+                                    arr[sIdx] = {
+                                      ...arr[sIdx],
+                                      partNumber: Number(e.target.value),
+                                    };
+                                    return { ...l, sentences: arr };
+                                  })
+                                }
+                              >
+                                {Array.from({ length: maxPart }, (_, i) => i + 1).map(
+                                  (pNum) => (
+                                    <option key={pNum} value={pNum}>
+                                      Đoạn {pNum}
+                                    </option>
+                                  )
+                                )}
+                              </select>
+                              <button
+                                type="button"
+                                className={c("btn")}
+                                style={{ padding: "0 10px", whiteSpace: "nowrap" }}
+                                title="Thêm đoạn mới"
+                                onClick={() => {
+                                  const nextPart = maxPart + 1;
+                                  setExtraMaxPart(nextPart);
+                                  updateActiveLesson((l) => {
+                                    const arr = [...l.sentences];
+                                    arr[sIdx] = {
+                                      ...arr[sIdx],
+                                      partNumber: nextPart,
+                                    };
+                                    return { ...l, sentences: arr };
+                                  });
+                                }}
+                              >
+                                <Plus size={14} /> Đoạn {maxPart + 1}
+                              </button>
+                            </div>
                           </div>
                           <div className={c("grid2")}>
                             <div className={c("field")}>
@@ -793,27 +829,36 @@ function TypingDashboard() {
                       type="button"
                       className={c("btn")}
                       onClick={() =>
-                        updateActiveLesson((l) => ({
-                          ...l,
-                          sentences: [
-                            ...(l.sentences || []),
-                            {
-                              order: (l.sentences?.length || 0) + 1,
-                              en: "",
-                              vi: "",
-                              context: "",
-                              chunk: "",
-                              note: "",
-                            },
-                          ],
-                        }))
+                        updateActiveLesson((l) => {
+                          const prev = l.sentences || [];
+                          const lastPart =
+                            prev.length > 0
+                              ? Number(prev[prev.length - 1].partNumber) || 1
+                              : 1;
+                          return {
+                            ...l,
+                            sentences: [
+                              ...prev,
+                              {
+                                order: prev.length + 1,
+                                partNumber: lastPart,
+                                en: "",
+                                vi: "",
+                                context: "",
+                                chunk: "",
+                                note: "",
+                              },
+                            ],
+                          };
+                        })
                       }
                     >
                       <Plus size={15} />
                       Thêm câu thủ công
                     </button>
                   </div>
-                )}
+                  );
+                })()}
 
                 {lessonTab === "ai" && (
                   <div>
